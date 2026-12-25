@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://peterkuo.github.io/pick-red/sitemap.xml
