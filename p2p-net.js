@@ -152,6 +152,7 @@
       }
       this.ws = ws;
       ws.onopen = () => {
+        if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
         this.heartbeatTimer = setInterval(() => {
           if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'HEARTBEAT' }));
         }, 15000);
@@ -159,12 +160,13 @@
       ws.onmessage = ev => {
         let data;
         try { data = JSON.parse(ev.data); } catch { return; }
-        this._handleSignal(data);
+        Promise.resolve(this._handleSignal(data)).catch(() => {});
       };
       ws.onerror = () => {
         this.onStatus('signal_error', 'network');
       };
       ws.onclose = () => {
+        if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
         if (!this.closed) this.onStatus('signal_closed', 'closed');
       };
     }
@@ -244,7 +246,7 @@
             if (entry.role === 'spectator') {
               if (this.spectatorIds.size >= MAX_SPECTATORS) {
                 entry.send({ type: '_rejected', reason: 'spectator_full' });
-                setTimeout(() => pc.close(), 120);
+                setTimeout(() => { if (!this.closed) try { pc.close(); } catch { /* ignore */ } }, 120);
                 return;
               }
               this.spectatorIds.add(remoteId);
@@ -266,6 +268,7 @@
         };
         dc.onclose = () => {
           entry.open = false;
+          if (this.conns.get(remoteId) === entry) this.conns.delete(remoteId);
           if (!this.closed) {
             this.spectatorIds.delete(remoteId);
             this.onPeerLeave(remoteId, 'disconnect');
@@ -328,7 +331,7 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }

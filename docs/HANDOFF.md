@@ -34,7 +34,19 @@ node tools/test-e2e-edge.mjs
 - 儲存庫：`peterkuo/pick-red`（公開，分支 `main`，Pages 來源 `main` / `/`）
 - 正式網址：`https://peterkuo.github.io/pick-red/`
 
-## 狀態（v001 首版發布中）
-- 全部 6 道品質驗收 PASS（詳見 `AUDIT_REPORT.md`）。
-- 正在執行 `git init`、推送 `peterkuo/pick-red`、啟用 Pages 與同步公開清單 `webApps` 及 Local 清單。
+## 穩定性 QA 審查與千局壓測（2026-12-26）
+- 執行七點式靜態邏輯與狀態機審查並新增 `tools/state-test.mjs`（固定 Seed `20261226` 連跑 1,000 局，涵蓋 10% 重複 `reqId` 冪等、10% 舊 `seq` 亂序丟棄、5% 斷線重連 `controllerEpoch` 切換、每 5 步 JSON 往返與資訊隔離、52 張牌張守恆、分數公式守恆、P2P 封裝牌庫佔位符與 `stockCount` 脫敏視角驗證、每 100 局記憶體穩定）。
+- 局部修復 7 項問題：
+  1. `app.js` / `pickred-core.js`：P2P 房主原在驗證合法前提前呼叫 `flipNextPublicCard()`、`gameState.stock.shift()` 與廣播 `mp_card_key`，改為先預檢合法且未忽略後再推進牌庫解密與套用。
+  2. `pickred-core.js`：補齊 `seq`、`controllerEpoch`、`processedReqIds`（最多 64 筆滑動視窗）並將其檢查置於 `phase !== 'playing'` 之前，避免終局瞬間重送封包／過期 AI 噴 `round_ended`。
+  3. `app.js`：`scheduleAIIfNeeded()` 二次檢查 `seatTypes[seat] === 'ai'`、`controllerEpoch` 與 `seq`，防止真人重連接手後舊 AI 計時器誤出牌。
+  4. `app.js`：補上集中式 `cleanupSession()` / `cleanupTimers()` 並掛載於切換模式、離房、斷線與 `pagehide`；`onPeerJoin` 重連清除該席位 `p2pReconnectTimers` 並遞增 `controllerEpoch`。
+  5. `pickred-core.js` / `app.js`：新增單一核心 `sanitizeStateForPlayer(state, viewerSeat)`（清空 `stock: []` 保留 `stockCount`、遮蔽他家手牌、剔除 `initialSnapshot`/`processedReqIds` 等側通道），UI 與 `makeVisibleState` 統一讀 `stockCount ?? stock.length`，客端補上 `seq` 亂序丟棄與 `p2pPendingAction` 防連點鎖，`handleUndo`/`applyUndoStep`/`handleRedo` 維持單調遞增 `seq` 與 `controllerEpoch`。
+  6. `app.js`：新增 `roundScoreCommitted` 防止終局後 Undo 再打最後一張重複累加 `soloScores`/`multiScores`。
+  7. `p2p-net.js`：`ws.onclose` 清理 `heartbeatTimer`、`dc.onclose` 刪除對應 `conns` 避免阻擋重連、非同步 `_handleSignal` 補 `.catch` 與 `spectator_full` 延遲關連線防護。
+- 驗證結果：`node tools/state-test.mjs` → `PASS: [pick-red] 1000 games, 0 errors`；`node tools/offline.mjs` 重建；`node --test tools/verify.mjs` → `16/16 pass`；`stability-lint.mjs` → `0 error(s), 0 warn(s)`；`test-differential.mjs`、`test-properties.mjs`、`test-crypto-p2p.mjs`、`test-mutation.mjs`（12/12 killed，同步更新 `M09` 錨點）全部 PASS。
+- [KNOWN_BUGS_CANDIDATE] [終局冪等順序與悔棋 seq 回退] 核心 `applyAction` 先判 `phase === 'ended'` 才驗 `reqId`/`seq`/`controllerEpoch` 會讓終局瞬間的重送封包／過期 AI 噴錯，且房主 Undo 還原舊快照若讓 `seq` 回退會遭客端當舊包丟棄 -> 冪等／亂序／控制權版本檢查必置於終局判斷之前，Undo/Redo 還原舊快照後必覆寫遞增的 `seq` 與 `controllerEpoch`。
+
+## 狀態（v001）
+- 全部 6 道品質驗收與千局無頭穩定性壓測 PASS（詳見 `AUDIT_REPORT.md` 與 `tools/state-test.mjs`）。
 - 待實機人工驗證：iPhone/Android 實體機安裝／頂端安全區清晰度、跨網路公網 NAT WebRTC 連線。

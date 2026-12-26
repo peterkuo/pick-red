@@ -107,6 +107,46 @@
   let p2pReconnectTimers = new Map();
   let p2pMpSession = null;
   let p2pTableSlots = 4;
+  let p2pLastSeq = -1;
+  let p2pLastRoundNo = -1;
+  let p2pPendingAction = false;
+  let p2pPendingTimer = null;
+  let roundScoreCommitted = false;
+  let localReqSeq = 0;
+
+  function genReqId() {
+    return (playMode === 'p2p' ? 'p' + p2pMySeat : 'l') + '_' + (++localReqSeq) + '_' + Date.now().toString(36);
+  }
+
+  function clearPendingAction() {
+    p2pPendingAction = false;
+    if (p2pPendingTimer) { clearTimeout(p2pPendingTimer); p2pPendingTimer = null; }
+  }
+
+  function cleanupTimers() {
+    clearTimeout(aiTimer);
+    aiTimer = null;
+    clearPendingAction();
+    p2pReconnectTimers.forEach(clearTimeout);
+    p2pReconnectTimers.clear();
+  }
+
+  function cleanupSession() {
+    cleanupTimers();
+    if (transport) { transport.close(); transport = null; }
+    p2pPeers.clear();
+    p2pSpectatorCount = 0;
+    p2pMpSession = null;
+    p2pRoomCode = '';
+    p2pLastSeq = -1;
+    p2pLastRoundNo = -1;
+    pendingUndoFrom = null;
+  }
+
+  function getStockCount(st) {
+    if (!st) return 0;
+    return typeof st.stockCount === 'number' ? st.stockCount : (Array.isArray(st.stock) ? st.stock.length : 0);
+  }
 
   const $ = id => document.getElementById(id);
 
@@ -264,12 +304,12 @@
   function isMultiScoreMode() { return playMode === 'local' || playMode === 'p2p'; }
   function currentTotals() { return isMultiScoreMode() ? prefs.multiScores : prefs.soloScores; }
 
-  function addRoundScores(netScores) {
+  function addRoundScores(netScores, sign = 1) {
     if (gameState && gameState.puzzleId) return;
     const arr = isMultiScoreMode() ? prefs.multiScores : prefs.soloScores;
-    for (let s = 0; s < netScores.length; s++) arr[s] = (arr[s] || 0) + (netScores[s] || 0);
-    if (isMultiScoreMode()) prefs.multiRounds = (prefs.multiRounds || 0) + 1;
-    else prefs.soloRounds = (prefs.soloRounds || 0) + 1;
+    for (let s = 0; s < netScores.length; s++) arr[s] = (arr[s] || 0) + (netScores[s] || 0) * sign;
+    if (isMultiScoreMode()) prefs.multiRounds = Math.max(0, (prefs.multiRounds || 0) + sign);
+    else prefs.soloRounds = Math.max(0, (prefs.soloRounds || 0) + sign);
     savePrefs();
   }
 
@@ -291,10 +331,13 @@
   // ---- Start New Round / Puzzle ----
   function startNewRound(opts) {
     clearTimeout(aiTimer);
+    aiTimer = null;
+    clearPendingAction();
     selectedCard = null;
     hintedAction = null;
     lastEval = null;
     reviewOverlayHidden = false;
+    roundScoreCommitted = false;
     undoStack = [];
     redoStack = [];
 
@@ -368,6 +411,7 @@
 
   function isMyActiveTurn() {
     if (!gameState || gameState.phase !== 'playing' || isSpectator) return false;
+    if (playMode === 'p2p' && !p2pIsHost && p2pPendingAction) return false;
     if (playMode === 'local') {
       return !curtainLocked && gameState.seatTypes[gameState.turn] === 'human';
     }
@@ -376,47 +420,73 @@
 
   function scheduleAIIfNeeded() {
     clearTimeout(aiTimer);
+    aiTimer = null;
     if (!gameState || gameState.phase !== 'playing') return;
     if (playMode === 'p2p' && !p2pIsHost) return;
     const seat = gameState.turn;
     if (gameState.seatTypes[seat] !== 'ai') return;
+    const epoch = gameState.controllerEpoch || 0;
+    const expectedSeq = gameState.seq || 0;
     aiTimer = setTimeout(() => {
+      aiTimer = null;
       if (!gameState || gameState.phase !== 'playing' || gameState.turn !== seat) return;
+      if (gameState.seatTypes[seat] !== 'ai') return;
+      if ((gameState.controllerEpoch || 0) !== epoch || (gameState.seq || 0) !== expectedSeq) return;
       const vis = Core.makeVisibleState(gameState, seat);
       const lvl = gameState.aiLevels[seat] || prefs.aiLevel || 3;
       const act = AI.chooseAction(vis, lvl, { rollouts: lvl === 6 ? 12 : 5, budgetMs: lvl === 6 ? 240 : 120 });
-      commitAction(seat, act.card, act.targets, { fromAI: true });
+      commitAction(seat, act.card, act.targets, { fromAI: true, controllerEpoch: epoch, seq: expectedSeq });
     }, 440);
   }
 
   function commitAction(seat, card, targets, meta) {
     if (!gameState || gameState.phase !== 'playing') return false;
-    if (playMode === 'p2p' && !p2pIsHost && !(meta && meta.fromNet)) {
-      transport.sendTo(transport.hostPeerId, { type: 'action', seat, card, targets });
+    const m = meta || {};
+    const reqId = m.reqId || genReqId();
+    if (playMode === 'p2p' && !p2pIsHost && !m.fromNet) {
+      if (p2pPendingAction) return false;
+      p2pPendingAction = true;
+      clearTimeout(p2pPendingTimer);
+      p2pPendingTimer = setTimeout(() => {
+        clearPendingAction();
+        renderAll();
+      }, 4000);
+      transport.sendTo(transport.hostPeerId, { type: 'action', seat, card, targets, reqId, seq: gameState.seq || 0 });
       selectedCard = null;
       renderAll();
       return true;
     }
 
+    const actionOpts = { reqId };
+    if (typeof m.controllerEpoch === 'number') actionOpts.controllerEpoch = m.controllerEpoch;
+    if (typeof m.seq === 'number') actionOpts.seq = m.seq;
+
+    // Validate before advancing Mental Poker stock decryption so rejected/duplicate actions never leak or desync stock!
+    const preCheck = Core.applyAction(gameState, seat, card, targets, Object.assign({}, actionOpts, { deferFlip: true }));
+    if (!preCheck.ok) {
+      if (!m.fromNet) showToast(t('errInvalidAction'));
+      return false;
+    }
+    if (preCheck.ignored) return true;
+
     const prevSnapshot = Core.cloneState(gameState);
     let forcedFlipCard = undefined;
 
     // P2P Mental Poker Mode B: Decrypt the next single public stock card JUST-IN-TIME on hand play!
-    if (playMode === 'p2p' && p2pIsHost && p2pMpSession && gameState.step === 'hand' && gameState.stock.length > 0) {
+    if (playMode === 'p2p' && p2pIsHost && p2pMpSession && gameState.step === 'hand' && getStockCount(gameState) > 0) {
       const fl = p2pMpSession.flipNextPublicCard();
       if (fl) {
         forcedFlipCard = fl.card;
-        // Replace placeholder marker in host stock so splice stays clean
-        gameState.stock.shift();
         transport.broadcast({ type: 'mp_card_key', scope: 'public', slot: fl.slot, card: fl.card, tokens: fl.tokens });
       }
     }
 
-    const res = Core.applyAction(gameState, seat, card, targets, { forcedFlipCard });
+    const res = Core.applyAction(gameState, seat, card, targets, Object.assign({}, actionOpts, { forcedFlipCard }));
     if (!res.ok) {
-      showToast(t('errInvalidAction'));
+      if (!m.fromNet) showToast(t('errInvalidAction'));
       return false;
     }
+    if (res.ignored) return true;
     undoStack.push(prevSnapshot);
     redoStack = [];
     gameState = res.state;
@@ -436,7 +506,10 @@
         gameState.cryptoProofVerified = ver.ok;
         if (p2pIsHost) transport.broadcast({ type: 'proof', proof, verified: ver.ok });
       }
-      addRoundScores(gameState.netScores);
+      if (!roundScoreCommitted) {
+        addRoundScores(gameState.netScores, 1);
+        roundScoreCommitted = true;
+      }
       reviewOverlayHidden = false;
     }
 
@@ -486,6 +559,13 @@
     }
     // Solo vs AI: ALWAYS granted freely (pop back to player's own action!)
     clearTimeout(aiTimer);
+    aiTimer = null;
+    if (gameState.phase === 'ended' && roundScoreCommitted) {
+      addRoundScores(gameState.netScores, -1);
+      roundScoreCommitted = false;
+    }
+    const nextSeq = (gameState.seq || 0) + 1;
+    const nextEpoch = (gameState.controllerEpoch || 0) + 1;
     let popped = undoStack.pop();
     redoStack.push(Core.cloneState(gameState));
     while (undoStack.length && popped.seatTypes[popped.turn] === 'ai') {
@@ -493,6 +573,8 @@
       popped = undoStack.pop();
     }
     gameState = popped;
+    gameState.seq = nextSeq;
+    gameState.controllerEpoch = nextEpoch;
     selectedCard = gameState.step === 'flip_choose' ? gameState.pendingFlipCard : null;
     hintedAction = null;
     lastEval = null;
@@ -504,8 +586,17 @@
   function applyUndoStep() {
     if (!undoStack.length) return;
     clearTimeout(aiTimer);
+    aiTimer = null;
+    if (gameState.phase === 'ended' && roundScoreCommitted) {
+      addRoundScores(gameState.netScores, -1);
+      roundScoreCommitted = false;
+    }
+    const nextSeq = (gameState.seq || 0) + 1;
+    const nextEpoch = (gameState.controllerEpoch || 0) + 1;
     redoStack.push(Core.cloneState(gameState));
     gameState = undoStack.pop();
+    gameState.seq = nextSeq;
+    gameState.controllerEpoch = nextEpoch;
     selectedCard = gameState.step === 'flip_choose' ? gameState.pendingFlipCard : null;
     hintedAction = null;
     lastEval = null;
@@ -516,8 +607,17 @@
   function handleRedo() {
     if (!redoStack.length) return;
     clearTimeout(aiTimer);
+    aiTimer = null;
+    const nextSeq = (gameState.seq || 0) + 1;
+    const nextEpoch = (gameState.controllerEpoch || 0) + 1;
     undoStack.push(Core.cloneState(gameState));
     gameState = redoStack.pop();
+    gameState.seq = nextSeq;
+    gameState.controllerEpoch = nextEpoch;
+    if (gameState.phase === 'ended' && !roundScoreCommitted) {
+      addRoundScores(gameState.netScores, 1);
+      roundScoreCommitted = true;
+    }
     selectedCard = gameState.step === 'flip_choose' ? gameState.pendingFlipCard : null;
     hintedAction = null;
     lastEval = null;
@@ -723,7 +823,8 @@
     const flipSlot = $('lastFlipSlot');
     const myTurn = isMyActiveTurn();
 
-    stockCnt.textContent = String(gameState.stock.length);
+    const sCount = getStockCount(gameState);
+    stockCnt.textContent = String(sCount);
 
     // Last / pending flipped card indicator
     flipSlot.replaceChildren();
@@ -747,7 +848,7 @@
       flipSlot.append(mini, lbl);
     } else {
       const lbl = document.createElement('span');
-      lbl.textContent = t('stockLabel', { n: gameState.stock.length });
+      lbl.textContent = t('stockLabel', { n: sCount });
       flipSlot.append(lbl);
     }
 
@@ -1381,49 +1482,21 @@
   }
 
   // ---- P2P Room Logic (Progressive Stock Flip via Mental Poker Mode B) ----
-  function makePublicBroadcastState() {
-    return {
-      rules: gameState.rules,
-      phase: gameState.phase,
-      roundNo: gameState.roundNo,
-      turn: gameState.turn,
-      step: gameState.step,
-      pendingFlipCard: gameState.pendingFlipCard,
-      handCounts: gameState.hands.map(h => h.length),
-      table: gameState.table,
-      stockCount: gameState.stock.length,
-      captured: gameState.captured,
-      sweeps: gameState.sweeps,
-      lastCapturer: gameState.lastCapturer,
-      lastFlip: gameState.lastFlip,
-      history: gameState.history,
-      roundScores: gameState.roundScores,
-      baseScores: gameState.baseScores,
-      bonusScores: gameState.bonusScores,
-      redCounts: gameState.redCounts,
-      netScores: gameState.netScores,
-      bonuses: gameState.bonuses,
-      winners: gameState.winners,
-      seatTypes: gameState.seatTypes,
-      aiLevels: gameState.aiLevels,
-      seatNames: gameState.seatNames,
-      assistPolicy: gameState.assistPolicy,
-      cryptoProofVerified: gameState.cryptoProofVerified,
-      showdownHands: gameState.phase === 'ended' ? gameState.hands : null
-    };
+  function makePublicBroadcastState(viewerSeat = -1) {
+    return Core.sanitizeStateForPlayer(gameState, viewerSeat);
   }
 
   function broadcastP2PDeal() {
     if (!transport || !p2pIsHost) return;
     for (const [pid, peer] of p2pPeers) {
       if (peer.role === 'spectator') {
-        transport.sendTo(pid, { type: 'state', publicState: makePublicBroadcastState() });
+        transport.sendTo(pid, { type: 'state', publicState: makePublicBroadcastState(-1) });
       } else {
         transport.sendTo(pid, {
           type: 'deal',
           seat: peer.seat,
-          hand: gameState.hands[peer.seat],
-          publicState: makePublicBroadcastState()
+          hand: gameState.hands[peer.seat].slice(),
+          publicState: makePublicBroadcastState(peer.seat)
         });
       }
     }
@@ -1433,54 +1506,73 @@
     if (!transport || !p2pIsHost) return;
     for (const [pid, peer] of p2pPeers) {
       if (peer.role === 'spectator') {
-        transport.sendTo(pid, { type: 'state', publicState: makePublicBroadcastState() });
+        transport.sendTo(pid, { type: 'state', publicState: makePublicBroadcastState(-1) });
       } else {
         transport.sendTo(pid, {
           type: 'state',
-          hand: gameState.hands[peer.seat],
-          publicState: makePublicBroadcastState()
+          hand: gameState.hands[peer.seat].slice(),
+          publicState: makePublicBroadcastState(peer.seat)
         });
       }
     }
   }
 
-  function applyPublicNetState(pub, myHand) {
+  function applyPublicNetState(pub, myHand, isDeal = false) {
+    if (!pub || !pub.rules) return;
+    const pubRound = typeof pub.roundNo === 'number' ? pub.roundNo : 1;
+    const pubSeq = typeof pub.seq === 'number' ? pub.seq : 0;
+    if (!isDeal && pubRound < p2pLastRoundNo) return;
+    if (!isDeal && pubRound === p2pLastRoundNo && pubSeq <= p2pLastSeq) return;
+    p2pLastRoundNo = pubRound;
+    p2pLastSeq = pubSeq;
+    clearPendingAction();
+
     rules = Core.normalizeRules(pub.rules);
     const n = rules.playerCount;
     if (!gameState || gameState.rules.playerCount !== n) {
-      gameState = Core.createGameState({ rules, roundNo: pub.roundNo, skipInitialSnap: true });
+      gameState = Core.createGameState({ rules, roundNo: pubRound, skipInitialSnap: true });
     }
     gameState.rules = rules;
     gameState.phase = pub.phase;
-    gameState.roundNo = pub.roundNo;
+    gameState.roundNo = pubRound;
     gameState.turn = pub.turn;
     gameState.step = pub.step;
     gameState.pendingFlipCard = pub.pendingFlipCard;
+    gameState.seq = pubSeq;
+    gameState.controllerEpoch = typeof pub.controllerEpoch === 'number' ? pub.controllerEpoch : 0;
     gameState.table = pub.table.slice();
-    gameState.stock = new Array(pub.stockCount).fill(-1);
+    gameState.stock = [];
+    gameState.stockCount = typeof pub.stockCount === 'number' ? pub.stockCount : 0;
     gameState.captured = pub.captured.map(c => c.slice());
     gameState.sweeps = pub.sweeps.slice();
     gameState.lastCapturer = pub.lastCapturer;
-    gameState.lastFlip = pub.lastFlip;
-    gameState.history = pub.history;
-    gameState.roundScores = pub.roundScores;
-    gameState.baseScores = pub.baseScores;
-    gameState.bonusScores = pub.bonusScores;
-    gameState.redCounts = pub.redCounts;
-    gameState.netScores = pub.netScores;
-    gameState.bonuses = pub.bonuses;
-    gameState.winners = pub.winners;
-    gameState.seatTypes = pub.seatTypes;
-    gameState.aiLevels = pub.aiLevels;
-    gameState.seatNames = pub.seatNames;
+    gameState.lastFlip = pub.lastFlip ? Object.assign({}, pub.lastFlip, { targets: pub.lastFlip.targets.slice() }) : null;
+    gameState.history = Array.isArray(pub.history) ? pub.history.map(h => Object.assign({}, h, { targets: h.targets.slice() })) : [];
+    gameState.roundScores = pub.roundScores.slice();
+    gameState.baseScores = pub.baseScores.slice();
+    gameState.bonusScores = pub.bonusScores.slice();
+    gameState.redCounts = pub.redCounts.slice();
+    gameState.netScores = pub.netScores.slice();
+    gameState.bonuses = pub.bonuses.map(b => b.slice());
+    gameState.winners = pub.winners.slice();
+    gameState.seatTypes = pub.seatTypes.slice();
+    gameState.aiLevels = pub.aiLevels.slice();
+    gameState.seatNames = pub.seatNames.slice();
     gameState.assistPolicy = pub.assistPolicy;
     gameState.cryptoProofVerified = pub.cryptoProofVerified;
     assistPolicy = pub.assistPolicy;
 
+    const handCounts = Array.isArray(pub.handCounts) ? pub.handCounts : new Array(n).fill(0);
     for (let s = 0; s < n; s++) {
-      if (pub.showdownHands) gameState.hands[s] = pub.showdownHands[s].slice();
-      else if (s === p2pMySeat && Array.isArray(myHand) && !isSpectator) gameState.hands[s] = myHand.slice();
-      else gameState.hands[s] = new Array(pub.handCounts[s]).fill(-1);
+      if (pub.phase === 'ended' && Array.isArray(pub.hands) && Array.isArray(pub.hands[s])) {
+        gameState.hands[s] = pub.hands[s].slice();
+      } else if (s === p2pMySeat && Array.isArray(myHand) && !isSpectator) {
+        gameState.hands[s] = myHand.slice();
+      } else if (s === p2pMySeat && Array.isArray(pub.hands) && Array.isArray(pub.hands[s]) && !isSpectator) {
+        gameState.hands[s] = pub.hands[s].slice();
+      } else {
+        gameState.hands[s] = new Array(handCounts[s] || 0).fill(-1);
+      }
     }
     selectedCard = gameState.step === 'flip_choose' ? gameState.pendingFlipCard : null;
     renderAll();
@@ -1491,11 +1583,7 @@
       showToast(t('roomOfflineMsg'));
       return;
     }
-    if (transport) transport.close();
-    p2pPeers.clear();
-    p2pReconnectTimers.forEach(clearTimeout);
-    p2pReconnectTimers.clear();
-    p2pSpectatorCount = 0;
+    cleanupSession();
 
     const o = opts || {};
     playMode = 'p2p';
@@ -1529,7 +1617,7 @@
         if (role === 'spectator') {
           p2pSpectatorCount++;
           p2pPeers.set(peerId, { seat: -1, role: 'spectator' });
-          transport.sendTo(peerId, { type: 'state', publicState: makePublicBroadcastState() });
+          transport.sendTo(peerId, { type: 'state', publicState: makePublicBroadcastState(-1) });
         } else {
           let assignedSeat = -1;
           for (let s = 1; s < n; s++) {
@@ -1537,20 +1625,28 @@
             if (!occupied) { assignedSeat = s; break; }
           }
           if (assignedSeat >= 0) {
+            if (p2pReconnectTimers.has(assignedSeat)) {
+              clearTimeout(p2pReconnectTimers.get(assignedSeat));
+              p2pReconnectTimers.delete(assignedSeat);
+            }
+            clearTimeout(aiTimer);
+            aiTimer = null;
             seatTypes[assignedSeat] = 'human';
             gameState.seatTypes[assignedSeat] = 'human';
+            gameState.controllerEpoch = (gameState.controllerEpoch || 0) + 1;
+            gameState.seq = (gameState.seq || 0) + 1;
             p2pPeers.set(peerId, { seat: assignedSeat, role: 'player' });
             transport.sendTo(peerId, {
               type: 'deal',
               seat: assignedSeat,
-              hand: gameState.hands[assignedSeat],
-              publicState: makePublicBroadcastState()
+              hand: gameState.hands[assignedSeat].slice(),
+              publicState: makePublicBroadcastState(assignedSeat)
             });
             showToast(t('peerReconnected', { name: gameState.seatNames[assignedSeat] }));
             broadcastP2PState();
           } else {
             p2pPeers.set(peerId, { seat: -1, role: 'spectator' });
-            transport.sendTo(peerId, { type: 'state', publicState: makePublicBroadcastState() });
+            transport.sendTo(peerId, { type: 'state', publicState: makePublicBroadcastState(-1) });
           }
         }
         updateP2PInfo();
@@ -1566,9 +1662,15 @@
         }
         const seat = peer.seat;
         if (seat < 0) return;
+        if (p2pReconnectTimers.has(seat)) {
+          clearTimeout(p2pReconnectTimers.get(seat));
+          p2pReconnectTimers.delete(seat);
+        }
         if (reason === 'voluntary') {
           seatTypes[seat] = 'ai';
           gameState.seatTypes[seat] = 'ai';
+          gameState.controllerEpoch = (gameState.controllerEpoch || 0) + 1;
+          gameState.seq = (gameState.seq || 0) + 1;
           showToast(t('peerHandover', { name: gameState.seatNames[seat] }));
           renderAll();
           broadcastP2PState();
@@ -1577,8 +1679,13 @@
           const waitSec = Math.round(window.PickRedP2P.RECONNECT_WINDOW_MS / 1000);
           showToast(t('peerDisconnected', { name: gameState.seatNames[seat], s: waitSec }));
           const tmr = setTimeout(() => {
+            p2pReconnectTimers.delete(seat);
             if (!gameState || gameState.phase === 'ended') return;
+            clearTimeout(aiTimer);
+            aiTimer = null;
             gameState.phase = 'ended';
+            gameState.controllerEpoch = (gameState.controllerEpoch || 0) + 1;
+            gameState.seq = (gameState.seq || 0) + 1;
             showToast(t('peerTimeout', { name: gameState.seatNames[seat] }));
             renderAll();
             broadcastP2PState();
@@ -1598,17 +1705,30 @@
       p2pMySeat = msg.seat;
       viewingSeat = msg.seat;
       isSpectator = false;
-      applyPublicNetState(msg.publicState, msg.hand);
+      applyPublicNetState(msg.publicState, msg.hand, true);
       return;
     }
     if (msg.type === 'state' && !p2pIsHost) {
-      applyPublicNetState(msg.publicState, msg.hand);
+      applyPublicNetState(msg.publicState, msg.hand, false);
+      return;
+    }
+    if (msg.type === 'action_rejected' && !p2pIsHost) {
+      clearPendingAction();
+      showToast(t('errInvalidAction'));
+      renderAll();
       return;
     }
     if (msg.type === 'action' && p2pIsHost) {
       const peer = p2pPeers.get(fromPeer);
       if (!peer || peer.seat !== msg.seat) return;
-      commitAction(msg.seat, msg.card, msg.targets, { fromNet: true });
+      const ok = commitAction(msg.seat, msg.card, msg.targets, {
+        fromNet: true,
+        reqId: msg.reqId,
+        seq: msg.seq
+      });
+      if (!ok) {
+        transport.sendTo(fromPeer, { type: 'action_rejected', reqId: msg.reqId });
+      }
       return;
     }
     if (msg.type === 'undo_req') {
@@ -1885,8 +2005,7 @@
       rules = readRulesFromInputs();
       assistPolicy = $('assistPolicySelect').value;
       playMode = selectedMode;
-      if (selectedMode !== 'p2p' && transport) { transport.close(); transport = null; p2pRoomCode = ''; }
-      if (selectedMode !== 'p2p') isSpectator = false;
+      if (selectedMode !== 'p2p') { cleanupSession(); isSpectator = false; }
       $('modeDialog').close();
       startNewRound({ resetRound: true });
     };
@@ -1914,16 +2033,15 @@
         transport.sendTo(transport.hostPeerId, { type: 'mp_key_handover', handover });
       }
       if (transport) { transport.leaveVoluntarily(); transport = null; }
+      cleanupSession();
       playMode = 'solo';
-      p2pRoomCode = '';
       updateP2PInfo();
       showToast(t('peerHandover', { name: t('you') }));
       startNewRound({ resetRound: true });
     };
     $('disconnectBtn').onclick = () => {
-      if (transport) { transport.close(); transport = null; }
+      cleanupSession();
       playMode = 'solo';
-      p2pRoomCode = '';
       updateP2PInfo();
       renderAll();
     };
@@ -1970,6 +2088,7 @@
       gameState.seatNames = defaultSeatNames(rules.playerCount);
       undoStack = res.snapshots.slice(0, -1);
       redoStack = [];
+      roundScoreCommitted = true;
       viewingSeat = gameState.phase === 'playing' ? gameState.turn : 0;
       playMode = 'solo';
       selectedCard = gameState.step === 'flip_choose' ? gameState.pendingFlipCard : null;
@@ -2011,6 +2130,10 @@
         const hd = $('helpDialog');
         if (!hd.open) hd.showModal();
       }
+    });
+    window.addEventListener('pagehide', () => {
+      clearTimeout(toastTimer);
+      cleanupSession();
     });
   }
 
@@ -2064,7 +2187,7 @@
       mode: playMode,
       room: p2pRoomCode,
       playerCount: gameState?.rules?.playerCount || 4,
-      stockCount: gameState?.stock?.length || 0,
+      stockCount: getStockCount(gameState),
       tableCount: gameState?.table?.length || 0,
       handCount: gameState?.hands?.[viewingSeat]?.length || 0,
       undoCount: undoStack.length,

@@ -18,7 +18,7 @@ const MUTANTS = [
   { id: 'M06-allRed-drop', file: 'core', from: 'bonus += 50;\n        bonuses[s].push(\'allRed\');', to: 'bonus += 0;\n        bonuses[s].push(\'allRed\');' },
   { id: 'M07-court-match-break', file: 'core', from: 'if (r.tenJqkMatch === \'anyCourt\' && fa >= 10 && fb >= 10) return true;', to: 'if (false) return true;' },
   { id: 'M08-leftover-skip', file: 'core', from: 'if (st.table.length > 0 && st.rules.endLeftover === \'lastCapturer\' && st.lastCapturer !== null)', to: 'if (false)' },
-  { id: 'M09-leak-stock-in-vis', file: 'core', from: 'stockCount: st.stock.length,', to: 'stock: st.stock.slice(), stockCount: st.stock.length,' },
+  { id: 'M09-leak-stock-in-vis', file: 'core', from: 'stockCount: typeof st.stockCount === \'number\' ? st.stockCount : st.stock.length,', to: 'stock: st.stock.slice(), stockCount: typeof st.stockCount === \'number\' ? st.stockCount : st.stock.length,' },
   { id: 'M10-turn-order-stuck', file: 'core', from: 'st.turn = (st.turn + 1) % r.playerCount;', to: 'st.turn = st.turn;' },
   { id: 'M11-red10-points-wrong', file: 'core', from: 'return 10; // 10, J, Q, K', to: 'return 9; // mutated' },
   { id: 'M12-threshold-bias', file: 'core', from: 'const netScores = roundScores.map(sc => sc - threshold);', to: 'const netScores = roundScores.map(sc => sc - threshold + 1);' }

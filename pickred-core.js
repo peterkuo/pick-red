@@ -336,6 +336,9 @@
       cryptoProofVerified: st.cryptoProofVerified,
       puzzleId: st.puzzleId || null,
       redeals: st.redeals || 0,
+      seq: typeof st.seq === 'number' ? st.seq : 0,
+      controllerEpoch: typeof st.controllerEpoch === 'number' ? st.controllerEpoch : 0,
+      processedReqIds: Array.isArray(st.processedReqIds) ? st.processedReqIds.slice(-64) : [],
       initialSnapshot: st.initialSnapshot || null
     };
   }
@@ -480,6 +483,9 @@
       cryptoProofVerified: o.cryptoProofVerified ?? null,
       puzzleId: o.puzzleId || null,
       redeals,
+      seq: typeof o.seq === 'number' ? o.seq : 0,
+      controllerEpoch: typeof o.controllerEpoch === 'number' ? o.controllerEpoch : 0,
+      processedReqIds: Array.isArray(o.processedReqIds) ? o.processedReqIds.slice(-64) : [],
       initialSnapshot: null
     };
     refreshLiveScores(st);
@@ -515,7 +521,17 @@
   //   `opts.forcedFlipCard`: optional card ID decrypted externally via Mental Poker SRA!
   function applyAction(state, seat, card, targets, opts) {
     const o = opts || {};
-    if (!state || state.phase !== 'playing') return { ok: false, error: 'round_ended' };
+    if (!state) return { ok: false, error: 'round_ended' };
+    if (typeof o.controllerEpoch === 'number' && o.controllerEpoch !== (state.controllerEpoch || 0)) {
+      return { ok: true, state: cloneState(state), ignored: 'stale_epoch' };
+    }
+    if (typeof o.seq === 'number' && o.seq < (state.seq || 0)) {
+      return { ok: true, state: cloneState(state), ignored: 'stale_seq' };
+    }
+    if (typeof o.reqId === 'string' && o.reqId && Array.isArray(state.processedReqIds) && state.processedReqIds.includes(o.reqId)) {
+      return { ok: true, state: cloneState(state), ignored: 'duplicate_req' };
+    }
+    if (state.phase !== 'playing') return { ok: false, error: 'round_ended' };
     if (seat !== state.turn) return { ok: false, error: 'not_your_turn' };
     const tList = Array.isArray(targets) ? targets.slice() : [];
     const st = cloneState(state);
@@ -532,6 +548,11 @@
       st.step = 'hand';
       resolveCardPlacement(st, seat, fc, validOpt, 'flip');
       st.turn = (st.turn + 1) % r.playerCount;
+      st.seq = (st.seq || 0) + 1;
+      if (typeof o.reqId === 'string' && o.reqId) {
+        st.processedReqIds.push(o.reqId);
+        if (st.processedReqIds.length > 64) st.processedReqIds = st.processedReqIds.slice(-64);
+      }
       refreshLiveScores(st);
       finalizeIfEnded(st);
       return { ok: true, state: st };
@@ -553,6 +574,7 @@
     if (typeof o.forcedFlipCard === 'number' && o.forcedFlipCard >= 0 && o.forcedFlipCard <= 51) {
       const fi = st.stock.indexOf(o.forcedFlipCard);
       if (fi !== -1) st.stock.splice(fi, 1);
+      else if (st.stock.length > 0 && st.stock[0] < 0) st.stock.shift();
       flipCard = o.forcedFlipCard;
     } else if (st.stock.length > 0 && !o.deferFlip) {
       flipCard = st.stock.shift();
@@ -574,6 +596,11 @@
       st.turn = (st.turn + 1) % r.playerCount;
     }
 
+    st.seq = (st.seq || 0) + 1;
+    if (typeof o.reqId === 'string' && o.reqId) {
+      st.processedReqIds.push(o.reqId);
+      if (st.processedReqIds.length > 64) st.processedReqIds = st.processedReqIds.slice(-64);
+    }
     refreshLiveScores(st);
     finalizeIfEnded(st);
     return { ok: true, state: st };
@@ -625,7 +652,7 @@
       myHand: (viewerSeat >= 0 && viewerSeat < n && st.hands[viewerSeat]) ? st.hands[viewerSeat].slice() : [],
       handCounts: st.hands.map(h => h.length),
       table: st.table.slice(),
-      stockCount: st.stock.length,
+      stockCount: typeof st.stockCount === 'number' ? st.stockCount : st.stock.length,
       captured: st.captured.map(c => c.slice()),
       sweeps: st.sweeps.slice(),
       lastCapturer: st.lastCapturer,
@@ -634,6 +661,49 @@
       history: st.history.map(h => Object.assign({}, h, { targets: h.targets.slice() })),
       seatTypes: st.seatTypes.slice(),
       aiLevels: st.aiLevels.slice()
+    };
+  }
+
+  // Strictly isolated snapshot sanitizer for P2P network broadcast & spectators (#8, #11, #13, #14)
+  function sanitizeStateForPlayer(st, viewerSeat) {
+    const n = st.rules.playerCount;
+    const isEnded = st.phase === 'ended';
+    const vSeat = typeof viewerSeat === 'number' ? viewerSeat : -1;
+    const stockCount = typeof st.stockCount === 'number' ? st.stockCount : (Array.isArray(st.stock) ? st.stock.length : 0);
+    return {
+      rules: Object.assign({}, st.rules),
+      phase: st.phase,
+      roundNo: st.roundNo,
+      turn: st.turn,
+      starter: st.starter,
+      step: st.step,
+      pendingFlipCard: st.pendingFlipCard,
+      seq: typeof st.seq === 'number' ? st.seq : 0,
+      controllerEpoch: typeof st.controllerEpoch === 'number' ? st.controllerEpoch : 0,
+      hands: st.hands.map((h, s) => (isEnded || (vSeat >= 0 && vSeat < n && s === vSeat)) ? h.slice() : new Array(h.length).fill(-1)),
+      handCounts: st.hands.map(h => h.length),
+      table: st.table.slice(),
+      stock: [],
+      stockCount,
+      captured: st.captured.map(c => c.slice()),
+      sweeps: st.sweeps.slice(),
+      lastCapturer: st.lastCapturer,
+      lastFlip: st.lastFlip ? Object.assign({}, st.lastFlip, { targets: st.lastFlip.targets.slice() }) : null,
+      history: st.history.map(h => Object.assign({}, h, { targets: h.targets.slice() })),
+      roundScores: st.roundScores.slice(),
+      baseScores: st.baseScores.slice(),
+      bonusScores: st.bonusScores.slice(),
+      redCounts: st.redCounts.slice(),
+      netScores: st.netScores.slice(),
+      bonuses: st.bonuses.map(b => b.slice()),
+      winners: st.winners.slice(),
+      seatTypes: st.seatTypes.slice(),
+      aiLevels: st.aiLevels.slice(),
+      seatNames: st.seatNames.slice(),
+      assistPolicy: st.assistPolicy,
+      cryptoProofVerified: st.cryptoProofVerified,
+      puzzleId: st.puzzleId || null,
+      redeals: st.redeals || 0
     };
   }
 
@@ -1003,6 +1073,7 @@
     createGameState,
     applyAction,
     makeVisibleState,
+    sanitizeStateForPlayer,
     getUnknownPool,
     PUZZLES,
     createPuzzleState,
