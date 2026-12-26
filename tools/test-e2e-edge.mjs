@@ -205,6 +205,24 @@ try {
   const mOv0 = await mob.client.eval(`document.documentElement.scrollWidth - window.innerWidth`);
   assert.ok(mOv0 <= 0, `Mobile table overflow: ${mOv0}px`);
 
+  // Verify mobile Table tab keeps primary toolbar visible & 44px tap targets
+  const mobBar = await mob.client.eval(`(() => {
+    const ids = ['undoBtn', 'evalToggleBtn', 'newRoundBtn', 'modeBtn'];
+    const rects = ids.map(id => {
+      const el = document.getElementById(id);
+      const r = el ? el.getBoundingClientRect() : null;
+      return { id, w: r?.width || 0, h: r?.height || 0 };
+    });
+    const topbarH = document.querySelector('.topbar')?.getBoundingClientRect().height || 0;
+    const clearRemoved = !document.getElementById('clearSelBtn');
+    return { rects, topbarH, clearRemoved };
+  })()`);
+  assert.equal(mobBar.clearRemoved, true, 'Redundant #clearSelBtn should be removed');
+  assert.ok(mobBar.topbarH <= 64, `Mobile topbar should stay single-row, got ${mobBar.topbarH}px`);
+  for (const r of mobBar.rects) {
+    assert.ok(r.w > 20 && r.h >= 44, `Mobile Table toolbar button ${r.id} must be visible >=44px tall, got ${r.w}x${r.h}`);
+  }
+
   await mob.client.eval(`document.querySelector('#playerHand .card-btn').click()`);
   await wait(100);
   const selBefore = await mob.client.eval(`window.PickRedApp.getState().selectedCard`);

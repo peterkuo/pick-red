@@ -10,7 +10,7 @@
 ## 檔案分工、資料保存、版本與快取機制
 - 共用模組：`qr.js`、`poker-cards.js`、`mental-poker.js`、`p2p-net.js`（頻道前綴 `taione-prd-`）。
 - 遊戲核心與 UI：`pickred-core.js`、`pickred-ai.js`、`app.js`、`locales.js`、`style.css`、`index.html`。
-- 基礎設施：`version.js`（`v001`）、`sw.js`（獨立快取＋R037 `from=webApps`）、`site.js`（GoatCounter `/pick-red/`）、`download.js`（`Ctrl+S`/`⌘S`）、`versions.js`（按需載入歷史版本）、`offline.html`。
+- 基礎設施：`version.js`（`v002`）、`sw.js`（獨立快取＋R037 `from=webApps`）、`site.js`（GoatCounter `/pick-red/`）、`download.js`（`Ctrl+S`/`⌘S`）、`versions.js`（按需載入歷史版本）、`offline.html`。
 - 資料保存：`localStorage` key `pick-red:state:v1`（`schemaVersion: 1`，`try/catch` 安全包裝，單／多人淨得分分離保存）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
@@ -47,6 +47,13 @@ node tools/test-e2e-edge.mjs
 - 驗證結果：`node tools/state-test.mjs` → `PASS: [pick-red] 1000 games, 0 errors`；`node tools/offline.mjs` 重建；`node --test tools/verify.mjs` → `16/16 pass`；`stability-lint.mjs` → `0 error(s), 0 warn(s)`；`test-differential.mjs`、`test-properties.mjs`、`test-crypto-p2p.mjs`、`test-mutation.mjs`（12/12 killed，同步更新 `M09` 錨點）全部 PASS。
 - [KNOWN_BUGS_CANDIDATE] [終局冪等順序與悔棋 seq 回退] 核心 `applyAction` 先判 `phase === 'ended'` 才驗 `reqId`/`seq`/`controllerEpoch` 會讓終局瞬間的重送封包／過期 AI 噴錯，且房主 Undo 還原舊快照若讓 `seq` 回退會遭客端當舊包丟棄 -> 冪等／亂序／控制權版本檢查必置於終局判斷之前，Undo/Redo 還原舊快照後必覆寫遞增的 `seq` 與 `controllerEpoch`。
 
-## 狀態（v001）
-- 全部 6 道品質驗收與千局無頭穩定性壓測 PASS（詳見 `AUDIT_REPORT.md` 與 `tools/state-test.mjs`）。
+## 產品評審團修繕（v002，2026-12-26）
+- 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕（並落實 R098/R099/R100 基準）：
+  1. **手機牌桌工具列常駐與頂欄精簡**：將 `.side-toolbar`（`↶ 悔棋 │ ↷ 前進`、`◎ 評估`、`↺ 新局`、`☰ 模式`）移出 `.pane-side`，改由 CSS Grid 定位於桌機右欄頂部與手機頂欄正下方（`<=959px` 停留在 `Table` 分頁時單手直接可按，按鈕熱區 `>=44px`）；將低頻 `#language` 移進 `#helpDialog` 使手機頂欄維持單行；移除單選模式下冗餘的 `#clearSelBtn`；為 `.table-pool` 補上小螢幕捲動保護。
+  2. **R099 防誤觸與邏輯修復**：進行中對局點擊 `#newRoundBtn` 與重置分數 `#resetScoreBtn` 改為 2.8 秒兩段式確認；修正 `handleHint()` 補上 `isEvalAllowed()` 權限檢查並同步 `.hinted` 高亮顯示；全真人場次隱藏頂欄 `#levelSelect` 並避免覆蓋人類座位；補上桌面 `Ctrl/⌘+Z` 悔棋與 `Ctrl/⌘+Y` 前進快捷鍵。
+  3. **翻牌時刻呼吸感、門檻進度條、戰績分享與模式簡化**：放大 `#lastFlipSlot` 翻牌提示並在翻牌後加柔金高亮與 650ms AI 延遲呼吸感；於 `#seatSelf` 增加過關門檻進度條（達標變松綠）；`#resultShareBtn` 帶出本局分數、淨勝與獎勵戰績摘要；`#modeDialog` 移除重複外觀區、將 9 項細則折疊進「自訂細則」並改寫 P2P 工程師腔文案（同步更新全部 18 語系 `locales.js` 與重建 `offline.html`）。
+- 驗證結果：`verify.mjs` 16/16 PASS、`stability-lint.mjs` 0 error/0 warn、`test-differential.mjs` / `test-properties.mjs` / `test-crypto-p2p.mjs` PASS、`test-e2e-edge.mjs`（含手機工具列 44px 與單行頂欄斷言）PASS、`stability-smoke.mjs` 5/5 gates PASS。
+
+## 狀態（v002）
+- 全部 6 道品質驗收、千局無頭穩定性壓測與 `docs/REVIEW.md` Top 3 修繕皆 PASS（詳見 `AUDIT_REPORT.md` 與 `tools/state-test.mjs`）。
 - 待實機人工驗證：iPhone/Android 實體機安裝／頂端安全區清晰度、跨網路公網 NAT WebRTC 連線。

@@ -137,14 +137,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive stock flip. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Encrypted fair deal & stock flip so nobody can peek. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
+    "transportWebrtc": "Internet (Direct P2P)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover Keys to AI)",
+    "leaveToAi": "Leave & Let AI Finish",
     "disconnect": "Close Room",
     "roomOfflineMsg": "Online rooms require the connected web version.",
     "roomWaiting": "Room {code} · Players: {p} · Spectators: {s}/8",
@@ -253,7 +253,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Restart?",
+    "confirmResetScores": "Confirm?",
+    "customRules": "Custom Rules",
+    "shareResultSummary": "{title} — I scored {pts} pts ({net}{bonus})! Challenge me with these rules:"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -391,14 +395,14 @@ const messages = {
     "assistOff": "關閉",
     "assistAll": "全員開放",
     "assistSeat0": "僅座位 1",
-    "p2pCryptoNote": "採用零信任 Mental Poker（SRA）一次發手牌＋每回合逐張解密翻牌庫；AI 座位由房主端透明代算。",
+    "p2pCryptoNote": "加密公平發牌與翻牌，沒人能偷看牌庫。電腦座位由房主裝置代打。",
     "createRoom": "建立房間",
     "joinRoom": "加入房間",
     "spectate": "觀戰",
     "transportLabel": "連線通道",
-    "transportWebrtc": "WebRTC（PeerJS Cloud）",
-    "transportLocal": "同瀏覽器多分頁測試",
-    "leaveToAi": "離開並交出金鑰由 AI 接手",
+    "transportWebrtc": "網際網路連線",
+    "transportLocal": "同瀏覽器分頁",
+    "leaveToAi": "離開並交給電腦接手",
     "disconnect": "關閉房間",
     "roomOfflineMsg": "線上對戰請使用連網正式版。",
     "roomWaiting": "房號 {code} · 玩家 {p} 人 · 觀戰 {s}/8",
@@ -507,7 +511,11 @@ const messages = {
     "pz9Hint": "優先用 ♥10 吃 ♦10 穩賺 20 分拉開領先。",
     "pz10Title": "10. 大牌同點車拚",
     "pz10Goal": "優先收雙紅 J 壓制對手",
-    "pz10Hint": "用 ♣J 先搶走 ♥J 或 ♦J，勝過黑 Q 配對。"
+    "pz10Hint": "用 ♣J 先搶走 ♥J 或 ♦J，勝過黑 Q 配對。",
+    "confirmNewRound": "確定重開？",
+    "confirmResetScores": "確定歸零？",
+    "customRules": "自訂細則",
+    "shareResultSummary": "{title}｜我拿到 {pts} 分（{net}{bonus}）！來挑戰這組規則："
   },
   "zh-CN": {
     "name": "简体中文",
@@ -645,14 +653,14 @@ const messages = {
     "assistOff": "关闭",
     "assistAll": "全员开放",
     "assistSeat0": "仅座位 1",
-    "p2pCryptoNote": "采用零信任 Mental Poker（SRA）一次发手牌＋每回合逐张解密翻牌库；AI 座位由房主端透明代算。",
+    "p2pCryptoNote": "加密公平发牌与翻牌，没人能偷看牌堆。电脑座位由房主设备代打。",
     "createRoom": "创建房间",
     "joinRoom": "加入房间",
     "spectate": "观战",
     "transportLabel": "连接通道",
-    "transportWebrtc": "WebRTC（PeerJS Cloud）",
-    "transportLocal": "同浏览器多标签页测试",
-    "leaveToAi": "离开并交出密钥由 AI 接手",
+    "transportWebrtc": "互联网联机",
+    "transportLocal": "同浏览器标签页",
+    "leaveToAi": "离开并交给电脑接管",
     "disconnect": "关闭房间",
     "roomOfflineMsg": "在线对战请使用联网正式版。",
     "roomWaiting": "房号 {code} · 玩家 {p} 人 · 观战 {s}/8",
@@ -761,7 +769,11 @@ const messages = {
     "pz9Hint": "优先用 ♥10 吃 ♦10 稳赚 20 分拉开领先。",
     "pz10Title": "10. 大牌同点车拼",
     "pz10Goal": "优先收双红 J 压制对手",
-    "pz10Hint": "用 ♣J 先抢走 ♥J 或 ♦J，胜过黑 Q 配对。"
+    "pz10Hint": "用 ♣J 先抢走 ♥J 或 ♦J，胜过黑 Q 配对。",
+    "confirmNewRound": "确定重开？",
+    "confirmResetScores": "确定清零？",
+    "customRules": "自定义细则",
+    "shareResultSummary": "{title}｜我拿到 {pts} 分（{net}{bonus}）！来挑战这组规则："
   },
   "ja": {
     "name": "日本語",
@@ -899,14 +911,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive stock flip. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "暗号化による公平な配布とめくりで覗き見不可。AI席はホスト端末で動作します。",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover Keys to AI)",
+    "transportWebrtc": "インターネット対戦",
+    "transportLocal": "同一ブラウザタブ",
+    "leaveToAi": "退室してAIに任せる",
     "disconnect": "Close Room",
     "roomOfflineMsg": "Online rooms require the connected web version.",
     "roomWaiting": "Room {code} · Players: {p} · Spectators: {s}/8",
@@ -1015,7 +1027,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "再開？",
+    "confirmResetScores": "リセット？",
+    "customRules": "詳細ルール",
+    "shareResultSummary": "{title}｜{pts}点（{net}{bonus}）獲得！このルールで挑戦："
   },
   "ko": {
     "name": "한국어",
@@ -1153,14 +1169,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive stock flip. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "암호화된 공정 배분과 뒤집기로 엿보기 불가. AI 자리는 방장 기기에서 실행됩니다.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover Keys to AI)",
+    "transportWebrtc": "인터넷 대전",
+    "transportLocal": "같은 브라우저 탭",
+    "leaveToAi": "나가고 AI에게 맡기기",
     "disconnect": "Close Room",
     "roomOfflineMsg": "Online rooms require the connected web version.",
     "roomWaiting": "Room {code} · Players: {p} · Spectators: {s}/8",
@@ -1269,7 +1285,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "다시 시작?",
+    "confirmResetScores": "초기화?",
+    "customRules": "세부 규칙",
+    "shareResultSummary": "{title}｜{pts}점({net}{bonus}) 달성! 이 규칙으로 도전하세요:"
   },
   "es": {
     "name": "Español",
@@ -1523,7 +1543,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "¿Reiniciar?",
+    "confirmResetScores": "¿Confirmar?",
+    "customRules": "Reglas personalizadas",
+    "shareResultSummary": "{title} — ¡Logré {pts} pts ({net}{bonus})! Rétame con estas reglas:"
   },
   "pt": {
     "name": "Português",
@@ -1777,7 +1801,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Reiniciar?",
+    "confirmResetScores": "Confirmar?",
+    "customRules": "Regras personalizadas",
+    "shareResultSummary": "{title} — Fiz {pts} pts ({net}{bonus})! Desafie-me com estas regras:"
   },
   "fr": {
     "name": "Français",
@@ -2031,7 +2059,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Recommencer ?",
+    "confirmResetScores": "Confirmer ?",
+    "customRules": "Règles personnalisées",
+    "shareResultSummary": "{title} — J’ai fait {pts} pts ({net}{bonus}) ! Défiez-moi avec ces règles :"
   },
   "de": {
     "name": "Deutsch",
@@ -2285,7 +2317,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Neu starten?",
+    "confirmResetScores": "Bestätigen?",
+    "customRules": "Eigene Regeln",
+    "shareResultSummary": "{title} — Ich habe {pts} Pkt. ({net}{bonus}) erzielt! Fordere mich heraus:"
   },
   "it": {
     "name": "Italiano",
@@ -2539,7 +2575,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Ricominciare?",
+    "confirmResetScores": "Confermare?",
+    "customRules": "Regole personalizzate",
+    "shareResultSummary": "{title} — Ho fatto {pts} pt ({net}{bonus})! Sfidami con queste regole:"
   },
   "ru": {
     "name": "Русский",
@@ -2793,7 +2833,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Заново?",
+    "confirmResetScores": "Сбросить?",
+    "customRules": "Свои правила",
+    "shareResultSummary": "{title} — Мой счёт: {pts} очк. ({net}{bonus})! Сыграй по этим правилам:"
   },
   "tr": {
     "name": "Türkçe",
@@ -3047,7 +3091,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Yeniden?",
+    "confirmResetScores": "Onayla?",
+    "customRules": "Özel Kurallar",
+    "shareResultSummary": "{title} — {pts} puan ({net}{bonus}) aldım! Bu kurallarla meydan oku:"
   },
   "ar": {
     "name": "العربية",
@@ -3301,7 +3349,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "إعادة؟",
+    "confirmResetScores": "تأكيد؟",
+    "customRules": "قواعد مخصصة",
+    "shareResultSummary": "{title} — حققت {pts} نقطة ({net}{bonus})! تحدَّني بهذه القواعد:"
   },
   "hi": {
     "name": "हिन्दी",
@@ -3555,7 +3607,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "फिर से?",
+    "confirmResetScores": "पुष्टि करें?",
+    "customRules": "कस्टम नियम",
+    "shareResultSummary": "{title} — मैंने {pts} अंक ({net}{bonus}) बनाए! इन नियमों से चुनौती दें:"
   },
   "bn": {
     "name": "বাংলা",
@@ -3809,7 +3865,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "আবার শুরু?",
+    "confirmResetScores": "নিশ্চিত?",
+    "customRules": "কাস্টম নিয়ম",
+    "shareResultSummary": "{title} — আমি {pts} পয়েন্ট ({net}{bonus}) পেয়েছি! এই নিয়মে চ্যালেঞ্জ করুন:"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -4063,7 +4123,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Ulang?",
+    "confirmResetScores": "Konfirmasi?",
+    "customRules": "Aturan Kustom",
+    "shareResultSummary": "{title} — Skor saya {pts} poin ({net}{bonus})! Tantang saya dengan aturan ini:"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -4317,7 +4381,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Chơi lại?",
+    "confirmResetScores": "Xác nhận?",
+    "customRules": "Luật tùy chỉnh",
+    "shareResultSummary": "{title} — Tôi đạt {pts} điểm ({net}{bonus})! Thử sức với luật này:"
   },
   "th": {
     "name": "ไทย",
@@ -4571,7 +4639,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "เริ่มใหม่?",
+    "confirmResetScores": "ยืนยัน?",
+    "customRules": "กติกากำหนดเอง",
+    "shareResultSummary": "{title} — ฉันได้ {pts} คะแนน ({net}{bonus})! มาท้าชิงด้วยกติกานี้:"
   }
 };
 

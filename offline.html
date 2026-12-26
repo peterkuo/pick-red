@@ -176,12 +176,15 @@ button, select, input, textarea { font: inherit; color: inherit; }
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr);
-  gap: 10px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px 10px;
   padding: 8px 10px 10px;
   overflow: hidden;
 }
 
 .pane-table {
+  grid-column: 1;
+  grid-row: 1 / span 2;
   min-width: 0;
   min-height: 0;
   display: flex;
@@ -315,7 +318,9 @@ html[data-felt="linen"] .seat-bonus-tag { color: #6e4500; background: rgba(229, 
   justify-content: center;
   gap: 8px;
   min-width: 0;
-  min-height: 170px;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
   padding: 10px;
   border-radius: 14px;
   background: rgba(0, 0, 0, 0.12);
@@ -372,15 +377,25 @@ html[data-felt="linen"] .center-arena { background: rgba(255, 255, 255, 0.30); }
 .last-flip-slot {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.72rem;
-  color: var(--felt-muted);
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--felt-ink);
   min-width: 0;
+  padding: 2px 6px 2px 2px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
-.last-flip-slot .flip-card-mini { width: 34px; height: 48px; flex: 0 0 auto; }
+.last-flip-slot .flip-card-mini { width: 44px; height: 62px; flex: 0 0 auto; }
+.last-flip-slot.flip-fresh {
+  background: rgba(229, 184, 85, 0.22);
+  box-shadow: 0 0 0 2px rgba(240, 201, 105, 0.75);
+}
 .last-flip-slot.pending-flip {
   color: #fde3a0;
   font-weight: 700;
+  background: rgba(229, 184, 85, 0.24);
+  box-shadow: 0 0 0 2px rgba(240, 201, 105, 0.85);
 }
 html[data-felt="linen"] .last-flip-slot.pending-flip { color: #8c4d00; }
 
@@ -390,9 +405,13 @@ html[data-felt="linen"] .last-flip-slot.pending-flip { color: #8c4d00; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  align-content: center;
   gap: 8px;
-  min-height: 108px;
+  min-height: 94px;
+  flex: 1 1 auto;
+  overflow-y: auto;
   padding: 6px 4px;
+  -webkit-overflow-scrolling: touch;
 }
 .table-empty-hint {
   font-size: 0.8rem;
@@ -489,7 +508,37 @@ html[data-felt="linen"] .last-flip-slot.pending-flip { color: #8c4d00; }
   background: var(--felt-chip);
   border: 1px solid var(--felt-border);
   font-size: 0.78rem;
+  flex-wrap: wrap;
 }
+.pass-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--felt-muted);
+  font-variant-numeric: tabular-nums;
+}
+.pass-progress.passed { color: #9be0b5; }
+html[data-felt="linen"] .pass-progress.passed { color: #1e6b40; }
+.pass-bar {
+  display: inline-block;
+  width: 44px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  vertical-align: middle;
+}
+html[data-felt="linen"] .pass-bar { background: rgba(44, 42, 38, 0.16); }
+.pass-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #e5b855;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+.pass-progress.passed .pass-fill { background: #59c983; }
 .combo-preview {
   font-size: 0.78rem;
   font-weight: 600;
@@ -586,6 +635,8 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
 
 /* Right Column Sidebar */
 .pane-side {
+  grid-column: 2;
+  grid-row: 2;
   min-width: 0;
   min-height: 0;
   display: flex;
@@ -594,8 +645,10 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   overflow: hidden;
 }
 .side-toolbar {
+  grid-column: 2;
+  grid-row: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1fr);
   gap: 5px;
   flex-shrink: 0;
 }
@@ -630,6 +683,16 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   background: var(--accent);
   color: var(--accent-ink);
   border-color: var(--accent);
+}
+.tool-btn.confirm-armed,
+.mini-btn.confirm-armed {
+  background: #b83227;
+  color: #fff;
+  border-color: #93251c;
+}
+.tool-btn.confirm-armed:hover:not(:disabled),
+.mini-btn.confirm-armed:hover:not(:disabled) {
+  background: #9f291f;
 }
 
 .side-card {
@@ -1008,6 +1071,22 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
 }
 .seg-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.custom-rules-details {
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 6px 9px;
+}
+.custom-rules-details > summary {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 0;
+}
+.custom-rules-details[open] > summary { margin-bottom: 8px; }
 .field-check, .field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; margin-bottom: 4px; }
 .field-check { flex-direction: column; align-items: stretch; gap: 3px; }
 .switch-row { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; cursor: pointer; }
@@ -1099,17 +1178,38 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   max-width: calc(100vw - 24px); text-align: center;
 }
 
-/* Mobile <= 959px: Full-Viewport Table + 4 Lightweight Bottom Tabs (0px horizontal overflow) */
+/* Mobile <= 959px: Full-Viewport Table + Always-Reachable Toolbar + 4 Bottom Tabs (0px overflow) */
 @media (max-width: 959px) {
-  .topbar { flex-wrap: wrap; padding: 4px 8px 6px; gap: 5px; }
-  .brand-row { width: 100%; justify-content: flex-start; gap: 6px; }
-  .app-title { font-size: 1rem; }
-  .top-controls { width: 100%; justify-content: space-between; }
-  .level-select { flex: 0 0 auto; min-width: 72px; }
-  .lang-select { flex: 1 1 auto; min-width: 7.4rem; white-space: nowrap; }
+  .topbar { flex-wrap: nowrap; padding: 4px 8px 5px; gap: 6px; }
+  .brand-row { width: auto; flex: 1 1 auto; justify-content: flex-start; gap: 5px; min-width: 0; }
+  .app-title { font-size: 0.98rem; }
+  .version-tag { display: none; }
+  .top-controls { width: auto; flex: 0 0 auto; gap: 5px; }
+  .level-select { flex: 0 0 auto; min-width: 64px; height: 38px; font-size: 0.8rem; padding: 0 6px; }
+  .icon-btn { width: 40px; height: 40px; min-width: 40px; }
 
-  .workspace { grid-template-columns: minmax(0, 1fr); padding: 4px 6px 6px; gap: 0; }
-  .pane-side { display: none; }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 4px 6px 6px;
+    gap: 4px;
+  }
+  .side-toolbar {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 0.95fr) minmax(0, 0.95fr) minmax(0, 0.95fr);
+    gap: 4px;
+  }
+  .pane-table {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .pane-side {
+    grid-column: 1;
+    grid-row: 2;
+    display: none;
+  }
   .side-tabs { display: none; }
   .workspace[data-tab="table"] .pane-table { display: flex; }
   .workspace[data-tab="tracker"] .pane-table,
@@ -1139,42 +1239,42 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   .mobile-tabs { display: grid; }
 
   .table-felt { padding: 6px; border-radius: 10px; }
-  .table-mid { grid-template-columns: minmax(60px, 72px) minmax(0, 1fr) minmax(60px, 72px); gap: 3px; }
+  .table-mid { grid-template-columns: minmax(58px, 70px) minmax(0, 1fr) minmax(58px, 70px); gap: 3px; }
   .table-felt.p-count-2 .table-mid { grid-template-columns: minmax(0, 1fr); }
   .seat-chip { padding: 2px 5px; gap: 3px; font-size: 0.66rem; }
   .seat-name { max-width: 50px; }
   .seat-backs { height: 12px; }
   .pcard-mini-back { width: 9px; height: 12px; margin-left: -6px; }
 
-  .center-arena { padding: 6px 4px; gap: 5px; min-height: 130px; }
+  .center-arena { padding: 6px 4px; gap: 5px; min-height: 0; }
   .stock-stack { width: 28px; height: 38px; }
   .stock-count { font-size: 0.78rem; }
-  .last-flip-slot .flip-card-mini { width: 28px; height: 40px; }
-  .table-pool { gap: 4px; min-height: 82px; padding: 2px; }
+  .last-flip-slot { font-size: 0.72rem; gap: 5px; }
+  .last-flip-slot .flip-card-mini { width: 36px; height: 52px; }
+  .table-pool { gap: 4px; min-height: 76px; padding: 2px; }
   .table-card-btn { width: 46px; height: 66px; }
 
   .player-hand {
     flex-wrap: wrap;
     align-content: flex-end;
     justify-content: center;
-    min-height: 140px;
-    padding: 12px 2px 4px;
+    min-height: 128px;
+    padding: 10px 2px 4px;
     gap: 4px;
     overflow-x: hidden;
   }
   .card-btn { width: 52px; height: 74px; }
   .card-btn.selected { transform: translateY(-9px); }
 
-  .hand-actions { gap: 4px; }
-  .act-btn { padding: 0 8px; font-size: 0.78rem; flex: 1 1 0; }
+  .hand-actions { gap: 5px; }
+  .act-btn { padding: 0 10px; font-size: 0.82rem; flex: 1 1 0; }
   .rules-grid, .seat-config-box, .puzzle-list { grid-template-columns: minmax(0, 1fr); }
-  .side-toolbar { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); }
-  .tool-btn { font-size: 0.72rem; padding: 0 4px; }
+  .tool-btn { min-height: 44px; font-size: 0.74rem; padding: 0 4px; }
   .app-toast { inset: auto auto 56px 50%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-btn, .table-card-btn, .seat-chip { transition: none !important; }
+  .card-btn, .table-card-btn, .seat-chip, .last-flip-slot, .pass-fill { transition: none !important; }
 }
 </style>
 </head>
@@ -1185,11 +1285,10 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Pick Red</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -1202,6 +1301,18 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
 
     <!-- Main Dual-Pane Workspace (Desktop single-page; Mobile 4-tab full-screen) -->
     <main class="workspace" data-tab="table">
+      <!-- Primary Game Toolbar (Always visible on mobile Table tab & top of desktop sidebar) -->
+      <div class="side-toolbar">
+        <div class="undo-group">
+          <button id="undoBtn" type="button" class="tool-btn" data-text="undo">↶ Undo</button>
+          <span class="undo-sep" aria-hidden="true">│</span>
+          <button id="redoBtn" type="button" class="tool-btn" data-text="forward">↷ Forward</button>
+        </div>
+        <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
+        <button id="newRoundBtn" type="button" class="tool-btn" data-text="newRound">↺ New</button>
+        <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
+      </div>
+
       <!-- Left Column: Felt Card Table -->
       <section class="pane-table" aria-label="Card table">
         <div id="tableFelt" class="table-felt p-count-4">
@@ -1254,7 +1365,6 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
               <button id="primaryActionBtn" type="button" class="act-btn primary" data-text="discardToTable">Discard</button>
               <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
               <button id="sortBtn" type="button" class="act-btn" data-text="sortRank">Sort</button>
-              <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
             </div>
           </div>
 
@@ -1276,20 +1386,8 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
         </div>
       </section>
 
-      <!-- Right Column: Controls, Scoreboard, Side Tabs (Tracker / Record / Eval) -->
+      <!-- Right Column: Scoreboard, Side Tabs (Tracker / Record / Eval) -->
       <aside id="paneSide" class="pane-side" data-side-tab="tracker">
-        <!-- Primary Game Toolbar -->
-        <div class="side-toolbar">
-          <div class="undo-group">
-            <button id="undoBtn" type="button" class="tool-btn" data-text="undo">↶ Undo</button>
-            <span class="undo-sep" aria-hidden="true">│</span>
-            <button id="redoBtn" type="button" class="tool-btn" data-text="forward">↷ Forward</button>
-          </div>
-          <button id="evalToggleBtn" type="button" class="tool-btn eval-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
-          <button id="newRoundBtn" type="button" class="tool-btn" data-text="newRound">↺ New</button>
-          <button id="modeBtn" type="button" class="tool-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
-        </div>
-
         <!-- Scoreboard -->
         <section class="side-card panel-score" aria-label="Scoreboard">
           <div class="card-head">
@@ -1443,67 +1541,55 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
           <button type="button" class="seg-btn" data-preset="bonusHeavy" data-text="presetBonusHeavy">Sweep &amp; Quad</button>
           <button type="button" class="seg-btn" data-preset="casual" data-text="presetCasual">Casual 2P</button>
         </div>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="ruleThreshold">Passing threshold</span>
-            <select id="rThresholdMode" class="ctrl-select">
-              <option value="fair" data-text="thFair">Equal share (deck÷N)</option>
-              <option value="70_50_40" data-text="th705040">70 / 50 / 40</option>
-              <option value="60_40_30" data-text="th604030">60 / 40 / 30</option>
-              <option value="100_70_50" data-text="th1007050">100 / 70 / 50</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleSpadeA">Spade A (♠A) points</span>
-            <select id="rSpadeA" class="ctrl-select">
-              <option value="30">30</option>
-              <option value="20">20</option>
-              <option value="10">10</option>
-              <option value="0">0</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleRedAce">Red Ace (♥A/♦A)</span>
-            <select id="rRedAce" class="ctrl-select">
-              <option value="20">20</option>
-              <option value="10">10</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleFourSame">4-of-a-kind rule</span>
-            <select id="rFourSame" class="ctrl-select">
-              <option value="redeal" data-text="fsRedeal">Redeal opening 4</option>
-              <option value="allow" data-text="fsAllow">Allow opening 4</option>
-              <option value="sweepAll" data-text="fsSweepAll">Take all 3 matching</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleTenJqk">10/J/Q/K match</span>
-            <select id="rTenJqk" class="ctrl-select">
-              <option value="same" data-text="tjSame">Same rank (10-10..K-K)</option>
-              <option value="anyCourt" data-text="tjCourt">Any face J/Q/K</option>
-            </select>
-          </label>
-          <label class="field-check"><span data-text="ruleLeftover">Final leftover cards</span>
-            <select id="rEndLeftover" class="ctrl-select">
-              <option value="lastCapturer" data-text="elLastCap">Last capturer takes</option>
-              <option value="discard" data-text="elDiscard">Discard (0 pts)</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="rDoubleRed5" type="checkbox" checked><span data-text="ruleDoubleRed5">Double Red 5 (+30)</span></label>
-          <label class="switch-row"><input id="rSweepBonus" type="checkbox" checked><span data-text="ruleSweepBonus">Table Sweep (+10)</span></label>
-          <label class="switch-row"><input id="rAllRedBonus" type="checkbox" checked><span data-text="ruleAllRedBonus">All 26 Reds (+50)</span></label>
-        </div>
-      </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
+        <details id="customRulesDetails" class="custom-rules-details">
+          <summary data-text="customRules">Custom Rules</summary>
+          <div class="rules-grid">
+            <label class="field-check"><span data-text="ruleThreshold">Passing threshold</span>
+              <select id="rThresholdMode" class="ctrl-select">
+                <option value="fair" data-text="thFair">Equal share (deck÷N)</option>
+                <option value="70_50_40" data-text="th705040">70 / 50 / 40</option>
+                <option value="60_40_30" data-text="th604030">60 / 40 / 30</option>
+                <option value="100_70_50" data-text="th1007050">100 / 70 / 50</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleSpadeA">Spade A (♠A) points</span>
+              <select id="rSpadeA" class="ctrl-select">
+                <option value="30">30</option>
+                <option value="20">20</option>
+                <option value="10">10</option>
+                <option value="0">0</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleRedAce">Red Ace (♥A/♦A)</span>
+              <select id="rRedAce" class="ctrl-select">
+                <option value="20">20</option>
+                <option value="10">10</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleFourSame">4-of-a-kind rule</span>
+              <select id="rFourSame" class="ctrl-select">
+                <option value="redeal" data-text="fsRedeal">Redeal opening 4</option>
+                <option value="allow" data-text="fsAllow">Allow opening 4</option>
+                <option value="sweepAll" data-text="fsSweepAll">Take all 3 matching</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleTenJqk">10/J/Q/K match</span>
+              <select id="rTenJqk" class="ctrl-select">
+                <option value="same" data-text="tjSame">Same rank (10-10..K-K)</option>
+                <option value="anyCourt" data-text="tjCourt">Any face J/Q/K</option>
+              </select>
+            </label>
+            <label class="field-check"><span data-text="ruleLeftover">Final leftover cards</span>
+              <select id="rEndLeftover" class="ctrl-select">
+                <option value="lastCapturer" data-text="elLastCap">Last capturer takes</option>
+                <option value="discard" data-text="elDiscard">Discard (0 pts)</option>
+              </select>
+            </label>
+            <label class="switch-row"><input id="rDoubleRed5" type="checkbox" checked><span data-text="ruleDoubleRed5">Double Red 5 (+30)</span></label>
+            <label class="switch-row"><input id="rSweepBonus" type="checkbox" checked><span data-text="ruleSweepBonus">Table Sweep (+10)</span></label>
+            <label class="switch-row"><input id="rAllRedBonus" type="checkbox" checked><span data-text="ruleAllRedBonus">All 26 Reds (+50)</span></label>
+          </div>
+        </details>
       </div>
     </div>
     <div class="modal-actions">
@@ -1569,6 +1655,9 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
       <section class="help-pref">
         <h3 data-text="appearance">Appearance</h3>
         <div class="rules-grid">
+          <label class="field-check"><span data-text="language">Language</span>
+            <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+          </label>
           <label class="field-check"><span data-text="feltTheme">Table felt</span>
             <select id="helpFeltSelect" class="ctrl-select">
               <option value="pine" data-text="feltPine">Pine Green</option>
@@ -1635,7 +1724,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1777,14 +1866,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive stock flip. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Encrypted fair deal & stock flip so nobody can peek. AI seats run on the host device.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
+    "transportWebrtc": "Internet (Direct P2P)",
     "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover Keys to AI)",
+    "leaveToAi": "Leave & Let AI Finish",
     "disconnect": "Close Room",
     "roomOfflineMsg": "Online rooms require the connected web version.",
     "roomWaiting": "Room {code} · Players: {p} · Spectators: {s}/8",
@@ -1893,7 +1982,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Restart?",
+    "confirmResetScores": "Confirm?",
+    "customRules": "Custom Rules",
+    "shareResultSummary": "{title} — I scored {pts} pts ({net}{bonus})! Challenge me with these rules:"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -2031,14 +2124,14 @@ const messages = {
     "assistOff": "關閉",
     "assistAll": "全員開放",
     "assistSeat0": "僅座位 1",
-    "p2pCryptoNote": "採用零信任 Mental Poker（SRA）一次發手牌＋每回合逐張解密翻牌庫；AI 座位由房主端透明代算。",
+    "p2pCryptoNote": "加密公平發牌與翻牌，沒人能偷看牌庫。電腦座位由房主裝置代打。",
     "createRoom": "建立房間",
     "joinRoom": "加入房間",
     "spectate": "觀戰",
     "transportLabel": "連線通道",
-    "transportWebrtc": "WebRTC（PeerJS Cloud）",
-    "transportLocal": "同瀏覽器多分頁測試",
-    "leaveToAi": "離開並交出金鑰由 AI 接手",
+    "transportWebrtc": "網際網路連線",
+    "transportLocal": "同瀏覽器分頁",
+    "leaveToAi": "離開並交給電腦接手",
     "disconnect": "關閉房間",
     "roomOfflineMsg": "線上對戰請使用連網正式版。",
     "roomWaiting": "房號 {code} · 玩家 {p} 人 · 觀戰 {s}/8",
@@ -2147,7 +2240,11 @@ const messages = {
     "pz9Hint": "優先用 ♥10 吃 ♦10 穩賺 20 分拉開領先。",
     "pz10Title": "10. 大牌同點車拚",
     "pz10Goal": "優先收雙紅 J 壓制對手",
-    "pz10Hint": "用 ♣J 先搶走 ♥J 或 ♦J，勝過黑 Q 配對。"
+    "pz10Hint": "用 ♣J 先搶走 ♥J 或 ♦J，勝過黑 Q 配對。",
+    "confirmNewRound": "確定重開？",
+    "confirmResetScores": "確定歸零？",
+    "customRules": "自訂細則",
+    "shareResultSummary": "{title}｜我拿到 {pts} 分（{net}{bonus}）！來挑戰這組規則："
   },
   "zh-CN": {
     "name": "简体中文",
@@ -2285,14 +2382,14 @@ const messages = {
     "assistOff": "关闭",
     "assistAll": "全员开放",
     "assistSeat0": "仅座位 1",
-    "p2pCryptoNote": "采用零信任 Mental Poker（SRA）一次发手牌＋每回合逐张解密翻牌库；AI 座位由房主端透明代算。",
+    "p2pCryptoNote": "加密公平发牌与翻牌，没人能偷看牌堆。电脑座位由房主设备代打。",
     "createRoom": "创建房间",
     "joinRoom": "加入房间",
     "spectate": "观战",
     "transportLabel": "连接通道",
-    "transportWebrtc": "WebRTC（PeerJS Cloud）",
-    "transportLocal": "同浏览器多标签页测试",
-    "leaveToAi": "离开并交出密钥由 AI 接手",
+    "transportWebrtc": "互联网联机",
+    "transportLocal": "同浏览器标签页",
+    "leaveToAi": "离开并交给电脑接管",
     "disconnect": "关闭房间",
     "roomOfflineMsg": "在线对战请使用联网正式版。",
     "roomWaiting": "房号 {code} · 玩家 {p} 人 · 观战 {s}/8",
@@ -2401,7 +2498,11 @@ const messages = {
     "pz9Hint": "优先用 ♥10 吃 ♦10 稳赚 20 分拉开领先。",
     "pz10Title": "10. 大牌同点车拼",
     "pz10Goal": "优先收双红 J 压制对手",
-    "pz10Hint": "用 ♣J 先抢走 ♥J 或 ♦J，胜过黑 Q 配对。"
+    "pz10Hint": "用 ♣J 先抢走 ♥J 或 ♦J，胜过黑 Q 配对。",
+    "confirmNewRound": "确定重开？",
+    "confirmResetScores": "确定清零？",
+    "customRules": "自定义细则",
+    "shareResultSummary": "{title}｜我拿到 {pts} 分（{net}{bonus}）！来挑战这组规则："
   },
   "ja": {
     "name": "日本語",
@@ -2539,14 +2640,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive stock flip. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "暗号化による公平な配布とめくりで覗き見不可。AI席はホスト端末で動作します。",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover Keys to AI)",
+    "transportWebrtc": "インターネット対戦",
+    "transportLocal": "同一ブラウザタブ",
+    "leaveToAi": "退室してAIに任せる",
     "disconnect": "Close Room",
     "roomOfflineMsg": "Online rooms require the connected web version.",
     "roomWaiting": "Room {code} · Players: {p} · Spectators: {s}/8",
@@ -2655,7 +2756,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "再開？",
+    "confirmResetScores": "リセット？",
+    "customRules": "詳細ルール",
+    "shareResultSummary": "{title}｜{pts}点（{net}{bonus}）獲得！このルールで挑戦："
   },
   "ko": {
     "name": "한국어",
@@ -2793,14 +2898,14 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) deal + progressive stock flip. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "암호화된 공정 배분과 뒤집기로 엿보기 불가. AI 자리는 방장 기기에서 실행됩니다.",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
-    "leaveToAi": "Leave (Handover Keys to AI)",
+    "transportWebrtc": "인터넷 대전",
+    "transportLocal": "같은 브라우저 탭",
+    "leaveToAi": "나가고 AI에게 맡기기",
     "disconnect": "Close Room",
     "roomOfflineMsg": "Online rooms require the connected web version.",
     "roomWaiting": "Room {code} · Players: {p} · Spectators: {s}/8",
@@ -2909,7 +3014,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "다시 시작?",
+    "confirmResetScores": "초기화?",
+    "customRules": "세부 규칙",
+    "shareResultSummary": "{title}｜{pts}점({net}{bonus}) 달성! 이 규칙으로 도전하세요:"
   },
   "es": {
     "name": "Español",
@@ -3163,7 +3272,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "¿Reiniciar?",
+    "confirmResetScores": "¿Confirmar?",
+    "customRules": "Reglas personalizadas",
+    "shareResultSummary": "{title} — ¡Logré {pts} pts ({net}{bonus})! Rétame con estas reglas:"
   },
   "pt": {
     "name": "Português",
@@ -3417,7 +3530,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Reiniciar?",
+    "confirmResetScores": "Confirmar?",
+    "customRules": "Regras personalizadas",
+    "shareResultSummary": "{title} — Fiz {pts} pts ({net}{bonus})! Desafie-me com estas regras:"
   },
   "fr": {
     "name": "Français",
@@ -3671,7 +3788,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Recommencer ?",
+    "confirmResetScores": "Confirmer ?",
+    "customRules": "Règles personnalisées",
+    "shareResultSummary": "{title} — J’ai fait {pts} pts ({net}{bonus}) ! Défiez-moi avec ces règles :"
   },
   "de": {
     "name": "Deutsch",
@@ -3925,7 +4046,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Neu starten?",
+    "confirmResetScores": "Bestätigen?",
+    "customRules": "Eigene Regeln",
+    "shareResultSummary": "{title} — Ich habe {pts} Pkt. ({net}{bonus}) erzielt! Fordere mich heraus:"
   },
   "it": {
     "name": "Italiano",
@@ -4179,7 +4304,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Ricominciare?",
+    "confirmResetScores": "Confermare?",
+    "customRules": "Regole personalizzate",
+    "shareResultSummary": "{title} — Ho fatto {pts} pt ({net}{bonus})! Sfidami con queste regole:"
   },
   "ru": {
     "name": "Русский",
@@ -4433,7 +4562,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Заново?",
+    "confirmResetScores": "Сбросить?",
+    "customRules": "Свои правила",
+    "shareResultSummary": "{title} — Мой счёт: {pts} очк. ({net}{bonus})! Сыграй по этим правилам:"
   },
   "tr": {
     "name": "Türkçe",
@@ -4687,7 +4820,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Yeniden?",
+    "confirmResetScores": "Onayla?",
+    "customRules": "Özel Kurallar",
+    "shareResultSummary": "{title} — {pts} puan ({net}{bonus}) aldım! Bu kurallarla meydan oku:"
   },
   "ar": {
     "name": "العربية",
@@ -4941,7 +5078,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "إعادة؟",
+    "confirmResetScores": "تأكيد؟",
+    "customRules": "قواعد مخصصة",
+    "shareResultSummary": "{title} — حققت {pts} نقطة ({net}{bonus})! تحدَّني بهذه القواعد:"
   },
   "hi": {
     "name": "हिन्दी",
@@ -5195,7 +5336,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "फिर से?",
+    "confirmResetScores": "पुष्टि करें?",
+    "customRules": "कस्टम नियम",
+    "shareResultSummary": "{title} — मैंने {pts} अंक ({net}{bonus}) बनाए! इन नियमों से चुनौती दें:"
   },
   "bn": {
     "name": "বাংলা",
@@ -5449,7 +5594,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "আবার শুরু?",
+    "confirmResetScores": "নিশ্চিত?",
+    "customRules": "কাস্টম নিয়ম",
+    "shareResultSummary": "{title} — আমি {pts} পয়েন্ট ({net}{bonus}) পেয়েছি! এই নিয়মে চ্যালেঞ্জ করুন:"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -5703,7 +5852,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Ulang?",
+    "confirmResetScores": "Konfirmasi?",
+    "customRules": "Aturan Kustom",
+    "shareResultSummary": "{title} — Skor saya {pts} poin ({net}{bonus})! Tantang saya dengan aturan ini:"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -5957,7 +6110,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "Chơi lại?",
+    "confirmResetScores": "Xác nhận?",
+    "customRules": "Luật tùy chỉnh",
+    "shareResultSummary": "{title} — Tôi đạt {pts} điểm ({net}{bonus})! Thử sức với luật này:"
   },
   "th": {
     "name": "ไทย",
@@ -6211,7 +6368,11 @@ const messages = {
     "pz9Hint": "Capture ♦10 with ♥10 (+20) to push safely ahead.",
     "pz10Title": "10. Court Card Showdown",
     "pz10Goal": "Prioritize double red Jacks",
-    "pz10Hint": "Take ♥J or ♦J over the black Queen match."
+    "pz10Hint": "Take ♥J or ♦J over the black Queen match.",
+    "confirmNewRound": "เริ่มใหม่?",
+    "confirmResetScores": "ยืนยัน?",
+    "customRules": "กติกากำหนดเอง",
+    "shareResultSummary": "{title} — ฉันได้ {pts} คะแนน ({net}{bonus})! มาท้าชิงด้วยกติกานี้:"
   }
 };
 
@@ -9033,6 +9194,13 @@ if (typeof module !== 'undefined' && module.exports) {
   let lastEval = null;
   let aiTimer = null;
   let toastTimer = null;
+  let newRoundConfirmTimer = null;
+  let newRoundArmed = false;
+  let resetScoreConfirmTimer = null;
+  let resetScoreArmed = false;
+  let flipHighlightTimer = null;
+  let flipFresh = false;
+  let shareResultText = '';
   let activeTab = 'table';
   let activeSideTab = 'tracker';
   let curtainLocked = false;
@@ -9068,9 +9236,40 @@ if (typeof module !== 'undefined' && module.exports) {
   function cleanupTimers() {
     clearTimeout(aiTimer);
     aiTimer = null;
+    clearTimeout(newRoundConfirmTimer);
+    newRoundConfirmTimer = null;
+    newRoundArmed = false;
+    clearTimeout(resetScoreConfirmTimer);
+    resetScoreConfirmTimer = null;
+    resetScoreArmed = false;
+    clearTimeout(flipHighlightTimer);
+    flipHighlightTimer = null;
+    flipFresh = false;
     clearPendingAction();
     p2pReconnectTimers.forEach(clearTimeout);
     p2pReconnectTimers.clear();
+  }
+
+  function disarmNewRound() {
+    clearTimeout(newRoundConfirmTimer);
+    newRoundConfirmTimer = null;
+    newRoundArmed = false;
+    const btn = $('newRoundBtn');
+    if (btn) {
+      btn.classList.remove('confirm-armed');
+      btn.textContent = t('newRound');
+    }
+  }
+
+  function disarmResetScore() {
+    clearTimeout(resetScoreConfirmTimer);
+    resetScoreConfirmTimer = null;
+    resetScoreArmed = false;
+    const btn = $('resetScoreBtn');
+    if (btn) {
+      btn.classList.remove('confirm-armed');
+      btn.textContent = t('resetScores');
+    }
   }
 
   function cleanupSession() {
@@ -9225,14 +9424,10 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function applyAppearance() {
     document.documentElement.dataset.felt = prefs.felt || 'pine';
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      const el = $(id);
-      if (el) el.value = prefs.felt || 'pine';
-    }
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      const el = $(id);
-      if (el) el.checked = Boolean(prefs.fourColor);
-    }
+    const feltEl = $('helpFeltSelect');
+    if (feltEl) feltEl.value = prefs.felt || 'pine';
+    const fcEl = $('helpFourColor');
+    if (fcEl) fcEl.checked = Boolean(prefs.fourColor);
   }
 
   function isEvalAllowed() {
@@ -9274,6 +9469,10 @@ if (typeof module !== 'undefined' && module.exports) {
   function startNewRound(opts) {
     clearTimeout(aiTimer);
     aiTimer = null;
+    disarmNewRound();
+    clearTimeout(flipHighlightTimer);
+    flipHighlightTimer = null;
+    flipFresh = false;
     clearPendingAction();
     selectedCard = null;
     hintedAction = null;
@@ -9360,7 +9559,7 @@ if (typeof module !== 'undefined' && module.exports) {
     return gameState.turn === viewingSeat && gameState.seatTypes[viewingSeat] === 'human';
   }
 
-  function scheduleAIIfNeeded() {
+  function scheduleAIIfNeeded(delayMs = 440) {
     clearTimeout(aiTimer);
     aiTimer = null;
     if (!gameState || gameState.phase !== 'playing') return;
@@ -9378,7 +9577,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const lvl = gameState.aiLevels[seat] || prefs.aiLevel || 3;
       const act = AI.chooseAction(vis, lvl, { rollouts: lvl === 6 ? 12 : 5, budgetMs: lvl === 6 ? 240 : 120 });
       commitAction(seat, act.card, act.targets, { fromAI: true, controllerEpoch: epoch, seq: expectedSeq });
-    }, 440);
+    }, delayMs);
   }
 
   function commitAction(seat, card, targets, meta) {
@@ -9436,8 +9635,20 @@ if (typeof module !== 'undefined' && module.exports) {
     hintedAction = null;
     lastEval = null;
 
-    // Check sweep toast
+    // Check sweep toast & highlight fresh stock flip with breathing room before next AI turn
+    disarmNewRound();
     const lastHist = gameState.history[gameState.history.length - 1];
+    const hadFlip = Boolean(lastHist && lastHist.action === 'flip');
+    if (hadFlip) {
+      flipFresh = true;
+      clearTimeout(flipHighlightTimer);
+      flipHighlightTimer = setTimeout(() => {
+        flipHighlightTimer = null;
+        flipFresh = false;
+        const slot = $('lastFlipSlot');
+        if (slot) slot.classList.remove('flip-fresh');
+      }, 650);
+    }
     if (lastHist && lastHist.swept) showToast(t('toastSweep', { name: gameState.seatNames[lastHist.seat] }));
     else if (gameState.step === 'flip_choose' && isMyActiveTurn()) showToast(t('toastFlipChoose'));
 
@@ -9470,7 +9681,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     renderAll();
     if (prefs.evalOn && isEvalAllowed() && isMyActiveTurn()) refreshEval();
-    scheduleAIIfNeeded();
+    scheduleAIIfNeeded(hadFlip ? 650 : 440);
     return true;
   }
 
@@ -9586,6 +9797,10 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function handleHint() {
     if (!gameState || !isMyActiveTurn()) return;
+    if (!isEvalAllowed()) {
+      showToast(t('evalLocked'));
+      return;
+    }
     const vis = Core.makeVisibleState(gameState, viewingSeat);
     const ev = AI.evaluatePosition(vis, { opponentLevel: prefs.aiLevel, rollouts: 8, budgetMs: 130 });
     if (ev.bestAction) {
@@ -9640,7 +9855,11 @@ if (typeof module !== 'undefined' && module.exports) {
       hb.hidden = !(playMode === 'p2p' && gameState.seatTypes.includes('ai'));
       hb.textContent = t('hostAiNotice');
     }
-    $('levelSelect').value = String(prefs.aiLevel);
+    const lvlSel = $('levelSelect');
+    if (lvlSel) {
+      lvlSel.hidden = isSpectator || !gameState.seatTypes.includes('ai');
+      lvlSel.value = String(prefs.aiLevel);
+    }
   }
 
   function buildSeatNode(realSeat, showBacks) {
@@ -9730,8 +9949,24 @@ if (typeof module !== 'undefined' && module.exports) {
     spts.className = 'seat-pts';
     spts.dir = 'ltr';
     spts.textContent = gameState.roundScores[selfSeat] + t('ptsUnit');
+    const th = Core.thresholdForRules(gameState.rules);
+    const curPts = gameState.roundScores[selfSeat];
+    const pct = Math.min(100, Math.round((curPts / Math.max(1, th)) * 100));
+    const prog = document.createElement('span');
+    prog.className = 'pass-progress' + (curPts >= th ? ' passed' : '');
+    prog.dir = 'ltr';
+    prog.title = t('thresholdShort', { n: th });
+    const bar = document.createElement('span');
+    bar.className = 'pass-bar';
+    const fill = document.createElement('span');
+    fill.className = 'pass-fill';
+    fill.style.width = pct + '%';
+    bar.append(fill);
+    const ptxt = document.createElement('span');
+    ptxt.textContent = `${curPts}/${th}`;
+    prog.append(bar, ptxt);
     const sb = gameState.bonuses[selfSeat] || [];
-    selfChip.append(snm, scnt, spts);
+    selfChip.append(snm, scnt, spts, prog);
     if (sb.length) {
       const bt = document.createElement('span');
       bt.className = 'seat-bonus-tag';
@@ -9770,7 +10005,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     // Last / pending flipped card indicator
     flipSlot.replaceChildren();
-    flipSlot.classList.remove('pending-flip');
+    flipSlot.classList.remove('pending-flip', 'flip-fresh');
     if (gameState.step === 'flip_choose' && gameState.pendingFlipCard !== null) {
       flipSlot.classList.add('pending-flip');
       const mini = document.createElement('span');
@@ -9780,6 +10015,7 @@ if (typeof module !== 'undefined' && module.exports) {
       lbl.textContent = t('flipChooseShort', { c: formatPlainCard(gameState.pendingFlipCard) });
       flipSlot.append(mini, lbl);
     } else if (gameState.lastFlip && gameState.lastFlip.card >= 0) {
+      if (flipFresh) flipSlot.classList.add('flip-fresh');
       const mini = document.createElement('span');
       mini.className = 'flip-card-mini';
       mini.innerHTML = PC.renderCardSVG(gameState.lastFlip.card, { fourColor: prefs.fourColor });
@@ -9909,7 +10145,7 @@ if (typeof module !== 'undefined' && module.exports) {
         btn.className = 'card-btn';
         const isSel = selectedCard === id && gameState.step === 'hand';
         const canMatch = myTurn && gameState.step === 'hand' && Core.findMatches(id, gameState.table, gameState.rules).length > 0;
-        const isHint = prefs.evalOn && hintedAction && hintedAction.card === id;
+        const isHint = isEvalAllowed() && hintedAction && hintedAction.card === id;
         if (isSel) btn.classList.add('selected');
         if (canMatch) btn.classList.add('can-match');
         if (isHint) btn.classList.add('hinted');
@@ -9972,9 +10208,8 @@ if (typeof module !== 'undefined' && module.exports) {
       if (preview) preview.textContent = '';
     }
 
-    $('hintBtn').disabled = !myTurn;
+    $('hintBtn').disabled = !myTurn || !isEvalAllowed();
     $('sortBtn').textContent = prefs.sortMode === 'suit' ? t('sortSuit') : t('sortRank');
-    $('clearSelBtn').disabled = selectedCard === null || gameState.step === 'flip_choose';
   }
 
   function renderScoreboard() {
@@ -10727,11 +10962,28 @@ if (typeof module !== 'undefined' && module.exports) {
     return base + (qs ? '?' + qs : '') + hash;
   }
 
-  function openShareDialog(overrideHash, overrideDesc) {
+  function buildResultShareText() {
+    if (!gameState || gameState.phase !== 'ended') return '';
+    const seat = isSpectator ? (gameState.winners[0] ?? 0) : viewingSeat;
+    const pts = gameState.roundScores[seat] || 0;
+    const net = gameState.netScores[seat] || 0;
+    const netStr = (net >= 0 ? '+' : '') + net;
+    const bList = (gameState.bonuses[seat] || []).map(formatBonusCode);
+    const bonusPart = bList.length ? ' · ' + bList.join(' · ') : '';
+    return t('shareResultSummary', {
+      title: t('appTitle'),
+      pts,
+      net: netStr,
+      bonus: bonusPart
+    });
+  }
+
+  function openShareDialog(overrideHash, overrideDesc, resultText) {
     const baseUrl = buildShareUrl();
     const url = overrideHash ? (baseUrl.split('#')[0] + '#' + overrideHash) : baseUrl;
+    shareResultText = resultText || '';
     $('shareUrlInput').value = url;
-    $('shareDesc').textContent = overrideDesc || (playMode === 'p2p' && p2pRoomCode
+    $('shareDesc').textContent = shareResultText || overrideDesc || (playMode === 'p2p' && p2pRoomCode
       ? t('shareDescRoom', { code: p2pRoomCode })
       : (gameState?.puzzleId ? t('shareDescPuzzle') : t('shareDescDefault')));
     const qrBox = $('shareQrBox');
@@ -10810,14 +11062,21 @@ if (typeof module !== 'undefined' && module.exports) {
       const lvl = Number(e.target.value) || 3;
       prefs.aiLevel = lvl;
       savePrefs();
-      aiLevels = [lvl, lvl, lvl, lvl];
-      if (gameState) gameState.aiLevels = aiLevels.slice(0, gameState.rules.playerCount);
+      const n = gameState ? gameState.rules.playerCount : 4;
+      for (let s = 0; s < 4; s++) {
+        if (!gameState || s >= n || gameState.seatTypes[s] === 'ai') aiLevels[s] = lvl;
+      }
+      if (gameState) {
+        for (let s = 0; s < n; s++) {
+          if (gameState.seatTypes[s] === 'ai') gameState.aiLevels[s] = lvl;
+        }
+      }
       if (prefs.evalOn && isEvalAllowed()) refreshEval();
       renderSeats();
     };
 
     $('shareBtn').onclick = () => openShareDialog();
-    $('resultShareBtn').onclick = () => openShareDialog();
+    $('resultShareBtn').onclick = () => openShareDialog(null, null, buildResultShareText());
     $('help').onclick = () => $('helpDialog').showModal();
     $('close').onclick = () => $('helpDialog').close();
 
@@ -10841,12 +11100,6 @@ if (typeof module !== 'undefined' && module.exports) {
       savePrefs();
       renderHand();
     };
-    $('clearSelBtn').onclick = () => {
-      if (gameState.step === 'flip_choose') return;
-      selectedCard = null;
-      renderCenter();
-      renderHand();
-    };
 
     $('undoBtn').onclick = handleUndo;
     $('redoBtn').onclick = handleRedo;
@@ -10858,11 +11111,34 @@ if (typeof module !== 'undefined' && module.exports) {
       else { lastEval = null; hintedAction = null; }
       renderAll();
     };
-    $('newRoundBtn').onclick = () => startNewRound();
+    $('newRoundBtn').onclick = () => {
+      const inProgress = gameState && gameState.phase === 'playing' && gameState.history.length > 0 && !isSpectator;
+      if (inProgress && !newRoundArmed) {
+        newRoundArmed = true;
+        const btn = $('newRoundBtn');
+        btn.classList.add('confirm-armed');
+        btn.textContent = t('confirmNewRound');
+        clearTimeout(newRoundConfirmTimer);
+        newRoundConfirmTimer = setTimeout(disarmNewRound, 2800);
+        return;
+      }
+      disarmNewRound();
+      startNewRound();
+    };
     $('resultNextBtn').onclick = () => startNewRound();
     $('resultReplayBtn').onclick = () => { reviewOverlayHidden = true; renderResultOverlay(); };
 
     $('resetScoreBtn').onclick = () => {
+      if (!resetScoreArmed) {
+        resetScoreArmed = true;
+        const btn = $('resetScoreBtn');
+        btn.classList.add('confirm-armed');
+        btn.textContent = t('confirmResetScores');
+        clearTimeout(resetScoreConfirmTimer);
+        resetScoreConfirmTimer = setTimeout(disarmResetScore, 2800);
+        return;
+      }
+      disarmResetScore();
       if (isMultiScoreMode()) { prefs.multiScores = [0, 0, 0, 0]; prefs.multiRounds = 0; }
       else { prefs.soloScores = [0, 0, 0, 0]; prefs.soloRounds = 0; }
       savePrefs();
@@ -10988,15 +11264,17 @@ if (typeof module !== 'undefined' && module.exports) {
       renderAll();
     };
 
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      $(id).onchange = e => {
+    const feltEl = $('helpFeltSelect');
+    if (feltEl) {
+      feltEl.onchange = e => {
         prefs.felt = e.target.value;
         savePrefs();
         applyAppearance();
       };
     }
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      $(id).onchange = e => {
+    const fcEl = $('helpFourColor');
+    if (fcEl) {
+      fcEl.onchange = e => {
         prefs.fourColor = e.target.checked;
         savePrefs();
         applyAppearance();
@@ -11047,11 +11325,16 @@ if (typeof module !== 'undefined' && module.exports) {
       $('puzzleDialog').showModal();
     };
 
-    $('shareCopyLinkBtn').onclick = () => copyText($('shareUrlInput').value);
+    $('shareCopyLinkBtn').onclick = () => {
+      const url = $('shareUrlInput').value;
+      copyText(shareResultText ? (shareResultText + '\n' + url) : url);
+    };
     $('shareCopyRecordBtn').onclick = () => copyText(gameState ? Core.exportRecord(gameState) : '');
     $('shareNativeBtn').onclick = () => {
       if (navigator.share) {
-        navigator.share({ title: t('appTitle'), url: $('shareUrlInput').value }).catch(() => {});
+        const payload = { title: t('appTitle'), url: $('shareUrlInput').value };
+        if (shareResultText) payload.text = shareResultText;
+        navigator.share(payload).catch(() => {});
       }
     };
 
@@ -11067,10 +11350,21 @@ if (typeof module !== 'undefined' && module.exports) {
     };
 
     document.addEventListener('keydown', e => {
-      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) {
+      if (/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) return;
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         const hd = $('helpDialog');
         if (!hd.open) hd.showModal();
+        return;
+      }
+      if (document.querySelector('dialog[open]')) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        const k = e.key.toLowerCase();
+        if (k === 'z' && !e.shiftKey) {
+          if (undoStack.length > 0 && !isSpectator) { e.preventDefault(); handleUndo(); }
+        } else if (k === 'y' || (k === 'z' && e.shiftKey)) {
+          if (redoStack.length > 0 && !isSpectator) { e.preventDefault(); handleRedo(); }
+        }
       }
     });
     window.addEventListener('pagehide', () => {

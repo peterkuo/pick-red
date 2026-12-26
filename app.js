@@ -91,6 +91,13 @@
   let lastEval = null;
   let aiTimer = null;
   let toastTimer = null;
+  let newRoundConfirmTimer = null;
+  let newRoundArmed = false;
+  let resetScoreConfirmTimer = null;
+  let resetScoreArmed = false;
+  let flipHighlightTimer = null;
+  let flipFresh = false;
+  let shareResultText = '';
   let activeTab = 'table';
   let activeSideTab = 'tracker';
   let curtainLocked = false;
@@ -126,9 +133,40 @@
   function cleanupTimers() {
     clearTimeout(aiTimer);
     aiTimer = null;
+    clearTimeout(newRoundConfirmTimer);
+    newRoundConfirmTimer = null;
+    newRoundArmed = false;
+    clearTimeout(resetScoreConfirmTimer);
+    resetScoreConfirmTimer = null;
+    resetScoreArmed = false;
+    clearTimeout(flipHighlightTimer);
+    flipHighlightTimer = null;
+    flipFresh = false;
     clearPendingAction();
     p2pReconnectTimers.forEach(clearTimeout);
     p2pReconnectTimers.clear();
+  }
+
+  function disarmNewRound() {
+    clearTimeout(newRoundConfirmTimer);
+    newRoundConfirmTimer = null;
+    newRoundArmed = false;
+    const btn = $('newRoundBtn');
+    if (btn) {
+      btn.classList.remove('confirm-armed');
+      btn.textContent = t('newRound');
+    }
+  }
+
+  function disarmResetScore() {
+    clearTimeout(resetScoreConfirmTimer);
+    resetScoreConfirmTimer = null;
+    resetScoreArmed = false;
+    const btn = $('resetScoreBtn');
+    if (btn) {
+      btn.classList.remove('confirm-armed');
+      btn.textContent = t('resetScores');
+    }
   }
 
   function cleanupSession() {
@@ -283,14 +321,10 @@
 
   function applyAppearance() {
     document.documentElement.dataset.felt = prefs.felt || 'pine';
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      const el = $(id);
-      if (el) el.value = prefs.felt || 'pine';
-    }
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      const el = $(id);
-      if (el) el.checked = Boolean(prefs.fourColor);
-    }
+    const feltEl = $('helpFeltSelect');
+    if (feltEl) feltEl.value = prefs.felt || 'pine';
+    const fcEl = $('helpFourColor');
+    if (fcEl) fcEl.checked = Boolean(prefs.fourColor);
   }
 
   function isEvalAllowed() {
@@ -332,6 +366,10 @@
   function startNewRound(opts) {
     clearTimeout(aiTimer);
     aiTimer = null;
+    disarmNewRound();
+    clearTimeout(flipHighlightTimer);
+    flipHighlightTimer = null;
+    flipFresh = false;
     clearPendingAction();
     selectedCard = null;
     hintedAction = null;
@@ -418,7 +456,7 @@
     return gameState.turn === viewingSeat && gameState.seatTypes[viewingSeat] === 'human';
   }
 
-  function scheduleAIIfNeeded() {
+  function scheduleAIIfNeeded(delayMs = 440) {
     clearTimeout(aiTimer);
     aiTimer = null;
     if (!gameState || gameState.phase !== 'playing') return;
@@ -436,7 +474,7 @@
       const lvl = gameState.aiLevels[seat] || prefs.aiLevel || 3;
       const act = AI.chooseAction(vis, lvl, { rollouts: lvl === 6 ? 12 : 5, budgetMs: lvl === 6 ? 240 : 120 });
       commitAction(seat, act.card, act.targets, { fromAI: true, controllerEpoch: epoch, seq: expectedSeq });
-    }, 440);
+    }, delayMs);
   }
 
   function commitAction(seat, card, targets, meta) {
@@ -494,8 +532,20 @@
     hintedAction = null;
     lastEval = null;
 
-    // Check sweep toast
+    // Check sweep toast & highlight fresh stock flip with breathing room before next AI turn
+    disarmNewRound();
     const lastHist = gameState.history[gameState.history.length - 1];
+    const hadFlip = Boolean(lastHist && lastHist.action === 'flip');
+    if (hadFlip) {
+      flipFresh = true;
+      clearTimeout(flipHighlightTimer);
+      flipHighlightTimer = setTimeout(() => {
+        flipHighlightTimer = null;
+        flipFresh = false;
+        const slot = $('lastFlipSlot');
+        if (slot) slot.classList.remove('flip-fresh');
+      }, 650);
+    }
     if (lastHist && lastHist.swept) showToast(t('toastSweep', { name: gameState.seatNames[lastHist.seat] }));
     else if (gameState.step === 'flip_choose' && isMyActiveTurn()) showToast(t('toastFlipChoose'));
 
@@ -528,7 +578,7 @@
 
     renderAll();
     if (prefs.evalOn && isEvalAllowed() && isMyActiveTurn()) refreshEval();
-    scheduleAIIfNeeded();
+    scheduleAIIfNeeded(hadFlip ? 650 : 440);
     return true;
   }
 
@@ -644,6 +694,10 @@
 
   function handleHint() {
     if (!gameState || !isMyActiveTurn()) return;
+    if (!isEvalAllowed()) {
+      showToast(t('evalLocked'));
+      return;
+    }
     const vis = Core.makeVisibleState(gameState, viewingSeat);
     const ev = AI.evaluatePosition(vis, { opponentLevel: prefs.aiLevel, rollouts: 8, budgetMs: 130 });
     if (ev.bestAction) {
@@ -698,7 +752,11 @@
       hb.hidden = !(playMode === 'p2p' && gameState.seatTypes.includes('ai'));
       hb.textContent = t('hostAiNotice');
     }
-    $('levelSelect').value = String(prefs.aiLevel);
+    const lvlSel = $('levelSelect');
+    if (lvlSel) {
+      lvlSel.hidden = isSpectator || !gameState.seatTypes.includes('ai');
+      lvlSel.value = String(prefs.aiLevel);
+    }
   }
 
   function buildSeatNode(realSeat, showBacks) {
@@ -788,8 +846,24 @@
     spts.className = 'seat-pts';
     spts.dir = 'ltr';
     spts.textContent = gameState.roundScores[selfSeat] + t('ptsUnit');
+    const th = Core.thresholdForRules(gameState.rules);
+    const curPts = gameState.roundScores[selfSeat];
+    const pct = Math.min(100, Math.round((curPts / Math.max(1, th)) * 100));
+    const prog = document.createElement('span');
+    prog.className = 'pass-progress' + (curPts >= th ? ' passed' : '');
+    prog.dir = 'ltr';
+    prog.title = t('thresholdShort', { n: th });
+    const bar = document.createElement('span');
+    bar.className = 'pass-bar';
+    const fill = document.createElement('span');
+    fill.className = 'pass-fill';
+    fill.style.width = pct + '%';
+    bar.append(fill);
+    const ptxt = document.createElement('span');
+    ptxt.textContent = `${curPts}/${th}`;
+    prog.append(bar, ptxt);
     const sb = gameState.bonuses[selfSeat] || [];
-    selfChip.append(snm, scnt, spts);
+    selfChip.append(snm, scnt, spts, prog);
     if (sb.length) {
       const bt = document.createElement('span');
       bt.className = 'seat-bonus-tag';
@@ -828,7 +902,7 @@
 
     // Last / pending flipped card indicator
     flipSlot.replaceChildren();
-    flipSlot.classList.remove('pending-flip');
+    flipSlot.classList.remove('pending-flip', 'flip-fresh');
     if (gameState.step === 'flip_choose' && gameState.pendingFlipCard !== null) {
       flipSlot.classList.add('pending-flip');
       const mini = document.createElement('span');
@@ -838,6 +912,7 @@
       lbl.textContent = t('flipChooseShort', { c: formatPlainCard(gameState.pendingFlipCard) });
       flipSlot.append(mini, lbl);
     } else if (gameState.lastFlip && gameState.lastFlip.card >= 0) {
+      if (flipFresh) flipSlot.classList.add('flip-fresh');
       const mini = document.createElement('span');
       mini.className = 'flip-card-mini';
       mini.innerHTML = PC.renderCardSVG(gameState.lastFlip.card, { fourColor: prefs.fourColor });
@@ -967,7 +1042,7 @@
         btn.className = 'card-btn';
         const isSel = selectedCard === id && gameState.step === 'hand';
         const canMatch = myTurn && gameState.step === 'hand' && Core.findMatches(id, gameState.table, gameState.rules).length > 0;
-        const isHint = prefs.evalOn && hintedAction && hintedAction.card === id;
+        const isHint = isEvalAllowed() && hintedAction && hintedAction.card === id;
         if (isSel) btn.classList.add('selected');
         if (canMatch) btn.classList.add('can-match');
         if (isHint) btn.classList.add('hinted');
@@ -1030,9 +1105,8 @@
       if (preview) preview.textContent = '';
     }
 
-    $('hintBtn').disabled = !myTurn;
+    $('hintBtn').disabled = !myTurn || !isEvalAllowed();
     $('sortBtn').textContent = prefs.sortMode === 'suit' ? t('sortSuit') : t('sortRank');
-    $('clearSelBtn').disabled = selectedCard === null || gameState.step === 'flip_choose';
   }
 
   function renderScoreboard() {
@@ -1785,11 +1859,28 @@
     return base + (qs ? '?' + qs : '') + hash;
   }
 
-  function openShareDialog(overrideHash, overrideDesc) {
+  function buildResultShareText() {
+    if (!gameState || gameState.phase !== 'ended') return '';
+    const seat = isSpectator ? (gameState.winners[0] ?? 0) : viewingSeat;
+    const pts = gameState.roundScores[seat] || 0;
+    const net = gameState.netScores[seat] || 0;
+    const netStr = (net >= 0 ? '+' : '') + net;
+    const bList = (gameState.bonuses[seat] || []).map(formatBonusCode);
+    const bonusPart = bList.length ? ' · ' + bList.join(' · ') : '';
+    return t('shareResultSummary', {
+      title: t('appTitle'),
+      pts,
+      net: netStr,
+      bonus: bonusPart
+    });
+  }
+
+  function openShareDialog(overrideHash, overrideDesc, resultText) {
     const baseUrl = buildShareUrl();
     const url = overrideHash ? (baseUrl.split('#')[0] + '#' + overrideHash) : baseUrl;
+    shareResultText = resultText || '';
     $('shareUrlInput').value = url;
-    $('shareDesc').textContent = overrideDesc || (playMode === 'p2p' && p2pRoomCode
+    $('shareDesc').textContent = shareResultText || overrideDesc || (playMode === 'p2p' && p2pRoomCode
       ? t('shareDescRoom', { code: p2pRoomCode })
       : (gameState?.puzzleId ? t('shareDescPuzzle') : t('shareDescDefault')));
     const qrBox = $('shareQrBox');
@@ -1868,14 +1959,21 @@
       const lvl = Number(e.target.value) || 3;
       prefs.aiLevel = lvl;
       savePrefs();
-      aiLevels = [lvl, lvl, lvl, lvl];
-      if (gameState) gameState.aiLevels = aiLevels.slice(0, gameState.rules.playerCount);
+      const n = gameState ? gameState.rules.playerCount : 4;
+      for (let s = 0; s < 4; s++) {
+        if (!gameState || s >= n || gameState.seatTypes[s] === 'ai') aiLevels[s] = lvl;
+      }
+      if (gameState) {
+        for (let s = 0; s < n; s++) {
+          if (gameState.seatTypes[s] === 'ai') gameState.aiLevels[s] = lvl;
+        }
+      }
       if (prefs.evalOn && isEvalAllowed()) refreshEval();
       renderSeats();
     };
 
     $('shareBtn').onclick = () => openShareDialog();
-    $('resultShareBtn').onclick = () => openShareDialog();
+    $('resultShareBtn').onclick = () => openShareDialog(null, null, buildResultShareText());
     $('help').onclick = () => $('helpDialog').showModal();
     $('close').onclick = () => $('helpDialog').close();
 
@@ -1899,12 +1997,6 @@
       savePrefs();
       renderHand();
     };
-    $('clearSelBtn').onclick = () => {
-      if (gameState.step === 'flip_choose') return;
-      selectedCard = null;
-      renderCenter();
-      renderHand();
-    };
 
     $('undoBtn').onclick = handleUndo;
     $('redoBtn').onclick = handleRedo;
@@ -1916,11 +2008,34 @@
       else { lastEval = null; hintedAction = null; }
       renderAll();
     };
-    $('newRoundBtn').onclick = () => startNewRound();
+    $('newRoundBtn').onclick = () => {
+      const inProgress = gameState && gameState.phase === 'playing' && gameState.history.length > 0 && !isSpectator;
+      if (inProgress && !newRoundArmed) {
+        newRoundArmed = true;
+        const btn = $('newRoundBtn');
+        btn.classList.add('confirm-armed');
+        btn.textContent = t('confirmNewRound');
+        clearTimeout(newRoundConfirmTimer);
+        newRoundConfirmTimer = setTimeout(disarmNewRound, 2800);
+        return;
+      }
+      disarmNewRound();
+      startNewRound();
+    };
     $('resultNextBtn').onclick = () => startNewRound();
     $('resultReplayBtn').onclick = () => { reviewOverlayHidden = true; renderResultOverlay(); };
 
     $('resetScoreBtn').onclick = () => {
+      if (!resetScoreArmed) {
+        resetScoreArmed = true;
+        const btn = $('resetScoreBtn');
+        btn.classList.add('confirm-armed');
+        btn.textContent = t('confirmResetScores');
+        clearTimeout(resetScoreConfirmTimer);
+        resetScoreConfirmTimer = setTimeout(disarmResetScore, 2800);
+        return;
+      }
+      disarmResetScore();
       if (isMultiScoreMode()) { prefs.multiScores = [0, 0, 0, 0]; prefs.multiRounds = 0; }
       else { prefs.soloScores = [0, 0, 0, 0]; prefs.soloRounds = 0; }
       savePrefs();
@@ -2046,15 +2161,17 @@
       renderAll();
     };
 
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      $(id).onchange = e => {
+    const feltEl = $('helpFeltSelect');
+    if (feltEl) {
+      feltEl.onchange = e => {
         prefs.felt = e.target.value;
         savePrefs();
         applyAppearance();
       };
     }
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      $(id).onchange = e => {
+    const fcEl = $('helpFourColor');
+    if (fcEl) {
+      fcEl.onchange = e => {
         prefs.fourColor = e.target.checked;
         savePrefs();
         applyAppearance();
@@ -2105,11 +2222,16 @@
       $('puzzleDialog').showModal();
     };
 
-    $('shareCopyLinkBtn').onclick = () => copyText($('shareUrlInput').value);
+    $('shareCopyLinkBtn').onclick = () => {
+      const url = $('shareUrlInput').value;
+      copyText(shareResultText ? (shareResultText + '\n' + url) : url);
+    };
     $('shareCopyRecordBtn').onclick = () => copyText(gameState ? Core.exportRecord(gameState) : '');
     $('shareNativeBtn').onclick = () => {
       if (navigator.share) {
-        navigator.share({ title: t('appTitle'), url: $('shareUrlInput').value }).catch(() => {});
+        const payload = { title: t('appTitle'), url: $('shareUrlInput').value };
+        if (shareResultText) payload.text = shareResultText;
+        navigator.share(payload).catch(() => {});
       }
     };
 
@@ -2125,10 +2247,21 @@
     };
 
     document.addEventListener('keydown', e => {
-      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) {
+      if (/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) return;
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         const hd = $('helpDialog');
         if (!hd.open) hd.showModal();
+        return;
+      }
+      if (document.querySelector('dialog[open]')) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        const k = e.key.toLowerCase();
+        if (k === 'z' && !e.shiftKey) {
+          if (undoStack.length > 0 && !isSpectator) { e.preventDefault(); handleUndo(); }
+        } else if (k === 'y' || (k === 'z' && e.shiftKey)) {
+          if (redoStack.length > 0 && !isSpectator) { e.preventDefault(); handleRedo(); }
+        }
       }
     });
     window.addEventListener('pagehide', () => {
