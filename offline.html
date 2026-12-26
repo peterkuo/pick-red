@@ -255,7 +255,7 @@ html[data-felt="linen"] .host-ai-badge { color: #7a4b00; }
   border-color: var(--gold);
   box-shadow: 0 0 0 2px rgba(229, 184, 85, 0.45);
 }
-.seat-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 82px; }
+.seat-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
 .seat-role { font-size: 0.67rem; color: var(--felt-muted); white-space: nowrap; }
 .seat-count {
   min-width: 20px;
@@ -364,6 +364,7 @@ html[data-felt="linen"] .center-arena { background: rgba(255, 255, 255, 0.30); }
   background: linear-gradient(145deg, #3f6b5a, #28463a);
   border: 1.5px solid #ebe4d5;
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25), 4px 4px 0 rgba(235, 228, 213, 0.25);
+  pointer-events: none;
 }
 .stock-count {
   position: relative;
@@ -455,6 +456,7 @@ html[data-felt="linen"] .last-flip-slot.pending-flip { color: #8c4d00; }
   color: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 .pts-pip.spade-a { background: #22201d; border: 1px solid #f0c969; color: #fde3a0; }
 
@@ -588,6 +590,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   border-radius: 999px;
   background: #f0c969;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
 }
 .card-btn.hinted::after {
   content: "";
@@ -598,12 +601,14 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   height: 4px;
   border-radius: 999px;
   background: #59c983;
+  pointer-events: none;
 }
 .pcard-svg {
   display: block;
   width: 100%;
   height: 100%;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+  pointer-events: none;
 }
 
 .hand-actions {
@@ -917,12 +922,19 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
 /* Evaluation Panel */
 .status-pill {
   font-size: 0.7rem;
-  padding: 1px 7px;
+  font-weight: 700;
+  padding: 3px 10px;
+  min-height: 26px;
   border-radius: 999px;
+  border: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
 }
-.status-pill.on { background: #d8ebe0; color: #1f4d35; }
+.status-pill:hover:not(:disabled) { border-color: var(--accent); color: var(--ink); }
+.status-pill.on { background: #d8ebe0; color: #1f4d35; border-color: #93bfa4; }
+.status-pill:disabled { opacity: 0.55; cursor: not-allowed; }
 .eval-body { font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-summary {
@@ -973,6 +985,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   z-index: 20;
 }
 .result-card {
+  position: relative;
   width: min(560px, 100%);
   max-height: 92%;
   overflow-y: auto;
@@ -980,12 +993,22 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   color: var(--ink);
   border-radius: 14px;
   border: 1px solid var(--line);
-  padding: 14px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.result-title { margin: 0; font-size: 1.15rem; }
+.result-close-btn {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 1.05rem;
+}
+.result-title { margin: 0; font-size: 1.15rem; padding-inline-end: 36px; }
 .result-sub { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .result-crypto {
   padding: 5px 9px;
@@ -1178,6 +1201,57 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   max-width: calc(100vw - 24px); text-align: center;
 }
 
+/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 6px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { grid-column: 1; grid-row: 1 / 4; min-height: 0; }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 2px 2px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .top-controls {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .level-select { flex: 1 1 auto; }
+  .side-toolbar {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .pane-side {
+    grid-column: 2;
+    grid-row: 3;
+    padding-top: 2px;
+  }
+  .table-felt { padding: 12px 14px 14px; }
+  .center-arena { padding: 12px 14px; }
+  .table-card-btn { width: clamp(72px, 6.2vw, 96px); height: auto; aspect-ratio: 70 / 100; }
+  .card-btn { width: clamp(78px, 6.8vw, 108px); height: auto; aspect-ratio: 70 / 100; }
+  .table-felt.p-count-2 .player-hand { gap: 5px; }
+  .table-felt.p-count-2 .card-btn { width: clamp(56px, 5vw, 72px); }
+  .table-felt.p-count-3 .card-btn { width: clamp(68px, 6vw, 90px); }
+  .last-flip-slot .flip-card-mini { width: 50px; height: 70px; }
+  .stock-stack { width: 38px; height: 52px; }
+  .player-hand { min-height: clamp(120px, 16vh, 172px); gap: 8px; }
+}
+
 /* Mobile <= 959px: Full-Viewport Table + Always-Reachable Toolbar + 4 Bottom Tabs (0px overflow) */
 @media (max-width: 959px) {
   .topbar { flex-wrap: nowrap; padding: 4px 8px 5px; gap: 6px; }
@@ -1270,6 +1344,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
   .act-btn { padding: 0 10px; font-size: 0.82rem; flex: 1 1 0; }
   .rules-grid, .seat-config-box, .puzzle-list { grid-template-columns: minmax(0, 1fr); }
   .tool-btn { min-height: 44px; font-size: 0.74rem; padding: 0 4px; }
+  .status-pill { min-height: 40px; padding: 0 14px; font-size: 0.74rem; }
   .app-toast { inset: auto auto 56px 50%; }
 }
 
@@ -1371,6 +1446,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
           <!-- End-of-Round Showdown Overlay -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultCrypto" class="result-crypto" hidden></div>
@@ -1442,7 +1518,7 @@ html[data-felt="linen"] .combo-preview { color: #38574a; }
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill" aria-pressed="false">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to see expected-point rankings, safe discard warnings, and win rate calibrated to opponent level.</p>
@@ -1828,9 +1904,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "You",
+    "south": "South",
     "west": "West",
     "north": "North",
     "east": "East",
+    "seatWithYou": "{seat} (You)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -2086,9 +2164,11 @@ const messages = {
     "bonusAllRed": "吃全紅",
     "bonusSweep": "抄底×{n}",
     "you": "你",
+    "south": "南家",
     "west": "西家",
     "north": "北家",
     "east": "東家",
+    "seatWithYou": "{seat}（你）",
     "seatLabel": "座位 {n}",
     "human": "真人",
     "ai": "電腦",
@@ -2344,9 +2424,11 @@ const messages = {
     "bonusAllRed": "吃全红",
     "bonusSweep": "抄底×{n}",
     "you": "你",
+    "south": "南家",
     "west": "西家",
     "north": "北家",
     "east": "东家",
+    "seatWithYou": "{seat}（你）",
     "seatLabel": "座位 {n}",
     "human": "真人",
     "ai": "电脑",
@@ -2602,9 +2684,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "あなた",
+    "south": "南",
     "west": "西",
     "north": "北",
     "east": "東",
+    "seatWithYou": "{seat}（あなた）",
     "seatLabel": "Seat {n}",
     "human": "人間",
     "ai": "AI",
@@ -2860,9 +2944,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "나",
+    "south": "남",
     "west": "서",
     "north": "북",
     "east": "동",
+    "seatWithYou": "{seat} (나)",
     "seatLabel": "Seat {n}",
     "human": "사람",
     "ai": "AI",
@@ -3118,9 +3204,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "Tú",
-    "west": "West",
-    "north": "North",
-    "east": "East",
+    "south": "Sur",
+    "west": "Oeste",
+    "north": "Norte",
+    "east": "Este",
+    "seatWithYou": "{seat} (Tú)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -3376,9 +3464,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "Você",
-    "west": "West",
-    "north": "North",
-    "east": "East",
+    "south": "Sul",
+    "west": "Oeste",
+    "north": "Norte",
+    "east": "Leste",
+    "seatWithYou": "{seat} (Você)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -3634,9 +3724,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "Vous",
-    "west": "West",
-    "north": "North",
-    "east": "East",
+    "south": "Sud",
+    "west": "Ouest",
+    "north": "Nord",
+    "east": "Est",
+    "seatWithYou": "{seat} (Vous)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -3892,9 +3984,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "Du",
+    "south": "Süd",
     "west": "West",
-    "north": "North",
-    "east": "East",
+    "north": "Nord",
+    "east": "Ost",
+    "seatWithYou": "{seat} (Du)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -4150,9 +4244,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "Tu",
-    "west": "West",
-    "north": "North",
-    "east": "East",
+    "south": "Sud",
+    "west": "Ovest",
+    "north": "Nord",
+    "east": "Est",
+    "seatWithYou": "{seat} (Tu)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -4408,9 +4504,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "Вы",
-    "west": "West",
-    "north": "North",
-    "east": "East",
+    "south": "Юг",
+    "west": "Запад",
+    "north": "Север",
+    "east": "Восток",
+    "seatWithYou": "{seat} (Вы)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -4666,9 +4764,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "Sen",
-    "west": "West",
-    "north": "North",
-    "east": "East",
+    "south": "Güney",
+    "west": "Batı",
+    "north": "Kuzey",
+    "east": "Doğu",
+    "seatWithYou": "{seat} (Sen)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -4924,9 +5024,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "أنت",
-    "west": "West",
-    "north": "North",
-    "east": "East",
+    "south": "جنوب",
+    "west": "غرب",
+    "north": "شمال",
+    "east": "شرق",
+    "seatWithYou": "{seat} (أنت)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -5182,9 +5284,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "आप",
-    "west": "West",
-    "north": "North",
-    "east": "East",
+    "south": "दक्षिण",
+    "west": "पश्चिम",
+    "north": "उत्तर",
+    "east": "पूर्व",
+    "seatWithYou": "{seat} (आप)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -5440,9 +5544,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "আপনি",
-    "west": "West",
-    "north": "North",
-    "east": "East",
+    "south": "দক্ষিণ",
+    "west": "পশ্চিম",
+    "north": "উত্তর",
+    "east": "পূর্ব",
+    "seatWithYou": "{seat} (আপনি)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -5698,9 +5804,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "Kamu",
-    "west": "West",
-    "north": "North",
-    "east": "East",
+    "south": "Selatan",
+    "west": "Barat",
+    "north": "Utara",
+    "east": "Timur",
+    "seatWithYou": "{seat} (Kamu)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -5956,9 +6064,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "Bạn",
-    "west": "West",
-    "north": "North",
-    "east": "East",
+    "south": "Nam",
+    "west": "Tây",
+    "north": "Bắc",
+    "east": "Đông",
+    "seatWithYou": "{seat} (Bạn)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -6214,9 +6324,11 @@ const messages = {
     "bonusAllRed": "All Red",
     "bonusSweep": "Sweep×{n}",
     "you": "คุณ",
-    "west": "West",
-    "north": "North",
-    "east": "East",
+    "south": "ใต้",
+    "west": "ตะวันตก",
+    "north": "เหนือ",
+    "east": "ตะวันออก",
+    "seatWithYou": "{seat} (คุณ)",
     "seatLabel": "Seat {n}",
     "human": "Human",
     "ai": "AI",
@@ -9393,6 +9505,8 @@ if (typeof module !== 'undefined' && module.exports) {
 
     const offlineEl = $('offline');
     if (offlineEl) offlineEl.setAttribute('download', 'pick-red.html');
+    const rcBtn = $('resultCloseBtn');
+    if (rcBtn) rcBtn.setAttribute('aria-label', t('close'));
 
     renderAll();
   }
@@ -9413,13 +9527,30 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
+  function compassKey(seat, n) {
+    if (n === 2) return seat === 0 ? 'south' : 'north';
+    if (n === 3) return ['south', 'west', 'east'][seat] || 'south';
+    return ['south', 'west', 'north', 'east'][seat] || 'south';
+  }
+
+  function seatNameWithYou(seat, n) {
+    return t('seatWithYou', { seat: t(compassKey(seat, n)) });
+  }
+
   function defaultSeatNames(n) {
     if (playMode === 'local') {
       return Array.from({ length: n }, (_, i) => t('seatLabel', { n: i + 1 }));
     }
-    if (n === 2) return [t('you'), t('north')];
-    if (n === 3) return [t('you'), t('west'), t('east')];
-    return [t('you'), t('west'), t('north'), t('east')];
+    return Array.from({ length: n }, (_, i) => (i === 0 ? seatNameWithYou(i, n) : t(compassKey(i, n))));
+  }
+
+  function displaySeatName(seat) {
+    if (!gameState) return '';
+    const n = gameState.rules.playerCount;
+    if (playMode === 'local') return gameState.seatNames[seat] || t('seatLabel', { n: seat + 1 });
+    const base = t(compassKey(seat, n));
+    if (!isSpectator && seat === viewingSeat) return t('seatWithYou', { seat: base });
+    return base;
   }
 
   function applyAppearance() {
@@ -9649,7 +9780,7 @@ if (typeof module !== 'undefined' && module.exports) {
         if (slot) slot.classList.remove('flip-fresh');
       }, 650);
     }
-    if (lastHist && lastHist.swept) showToast(t('toastSweep', { name: gameState.seatNames[lastHist.seat] }));
+    if (lastHist && lastHist.swept) showToast(t('toastSweep', { name: displaySeatName(lastHist.seat) }));
     else if (gameState.step === 'flip_choose' && isMyActiveTurn()) showToast(t('toastFlipChoose'));
 
     if (gameState.phase === 'ended') {
@@ -9694,7 +9825,7 @@ if (typeof module !== 'undefined' && module.exports) {
         applyUndoStep();
         if (p2pIsHost) broadcastP2PState();
       } else {
-        const msg = { type: 'undo_req', fromSeat: viewingSeat, name: gameState.seatNames[viewingSeat] };
+        const msg = { type: 'undo_req', fromSeat: viewingSeat, name: displaySeatName(viewingSeat) };
         if (p2pIsHost) transport.broadcast(msg, 'player');
         else transport.sendTo(transport.hostPeerId, msg);
         showToast(t('undoRequestTitle') + '…');
@@ -9705,7 +9836,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const humanCount = gameState.seatTypes.filter(x => x === 'human').length;
       if (humanCount >= 2) {
         pendingUndoFrom = 'local';
-        $('undoReqDesc').textContent = t('undoRequestDesc', { name: gameState.seatNames[viewingSeat] });
+        $('undoReqDesc').textContent = t('undoRequestDesc', { name: displaySeatName(viewingSeat) });
         $('undoReqDialog').showModal();
         return;
       }
@@ -9776,6 +9907,7 @@ if (typeof module !== 'undefined' && module.exports) {
     lastEval = null;
     if (gameState.phase === 'ended') reviewOverlayHidden = false;
     renderAll();
+    if (gameState.phase === 'playing' && redoStack.length === 0) scheduleAIIfNeeded();
   }
 
   // ---- Evaluation ("◎ Eval") ----
@@ -9868,7 +10000,7 @@ if (typeof module !== 'undefined' && module.exports) {
     chip.className = 'seat-chip';
     const nm = document.createElement('span');
     nm.className = 'seat-name';
-    nm.textContent = gameState.seatNames[realSeat];
+    nm.textContent = displaySeatName(realSeat);
     const role = document.createElement('span');
     role.className = 'seat-role';
     role.textContent = gameState.seatTypes[realSeat] === 'ai'
@@ -9941,7 +10073,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const selfChip = document.createElement('div');
     selfChip.className = 'self-chip';
     const snm = document.createElement('strong');
-    snm.textContent = gameState.seatNames[selfSeat];
+    snm.textContent = displaySeatName(selfSeat);
     const scnt = document.createElement('span');
     scnt.className = 'seat-count';
     scnt.textContent = String(gameState.hands[selfSeat].length);
@@ -10031,14 +10163,14 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     if (gameState.phase === 'ended') {
-      const winNames = gameState.winners.map(w => gameState.seatNames[w]).join(' / ');
+      const winNames = gameState.winners.map(w => displaySeatName(w)).join(' / ');
       turnBanner.textContent = t('winnerText', { name: winNames, r: gameState.roundNo });
     } else if (myTurn && gameState.step === 'flip_choose') {
       turnBanner.textContent = t('flipChooseBanner', { c: formatPlainCard(gameState.pendingFlipCard) });
     } else if (myTurn) {
       turnBanner.textContent = t('yourTurn');
     } else {
-      turnBanner.textContent = t('seatTurn', { name: gameState.seatNames[gameState.turn] });
+      turnBanner.textContent = t('seatTurn', { name: displaySeatName(gameState.turn) });
     }
 
     // Active card for highlighting matches on the table
@@ -10223,7 +10355,7 @@ if (typeof module !== 'undefined' && module.exports) {
       cell.className = 'sb-cell';
       const nm = document.createElement('span');
       nm.className = 'sb-name';
-      nm.textContent = gameState.seatNames[s];
+      nm.textContent = displaySeatName(s);
       const val = document.createElement('span');
       const v = totals[s] || 0;
       val.className = 'sb-val ' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
@@ -10333,7 +10465,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const head = document.createElement('div');
       head.className = 'played-seat-head';
       const nm = document.createElement('strong');
-      nm.textContent = gameState.seatNames[seat];
+      nm.textContent = displaySeatName(seat);
       const meta = document.createElement('span');
       meta.className = 'played-seat-meta';
       const bonusStr = (gameState.bonuses[seat] || []).map(formatBonusCode).join(' ');
@@ -10373,7 +10505,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const li = document.createElement('li');
       const seat = document.createElement('span');
       seat.className = 'log-seat';
-      seat.textContent = gameState.seatNames[h.seat] + ':';
+      seat.textContent = displaySeatName(h.seat) + ':';
       li.append(seat);
 
       if (h.action === 'leftover') {
@@ -10409,6 +10541,8 @@ if (typeof module !== 'undefined' && module.exports) {
     const allowed = isEvalAllowed();
     btn.setAttribute('aria-pressed', String(Boolean(prefs.evalOn && allowed)));
     btn.disabled = !allowed;
+    tag.setAttribute('aria-pressed', String(Boolean(prefs.evalOn && allowed)));
+    tag.disabled = !allowed;
 
     if (!allowed) {
       tag.textContent = t('evalLocked');
@@ -10503,7 +10637,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     ov.hidden = false;
     $('resultHeadline').textContent = t('roundComplete');
-    const winNames = gameState.winners.map(w => gameState.seatNames[w]).join(' / ');
+    const winNames = gameState.winners.map(w => displaySeatName(w)).join(' / ');
     $('resultSub').textContent = t('winnerText', { name: winNames, r: gameState.roundNo }) +
       ` · ${t('thresholdShort', { n: Core.thresholdForRules(gameState.rules) })}`;
 
@@ -10522,7 +10656,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const row = document.createElement('div');
       row.className = 'rs-row';
       const nm = document.createElement('span');
-      nm.textContent = gameState.seatNames[s];
+      nm.textContent = displaySeatName(s);
       const sc = document.createElement('span');
       sc.dir = 'ltr';
       const net = gameState.netScores[s];
@@ -10537,7 +10671,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const row = document.createElement('div');
       row.className = 'sd-row';
       const nm = document.createElement('strong');
-      nm.textContent = `${gameState.seatNames[s]} (${gameState.redCounts[s]}/26):`;
+      nm.textContent = `${displaySeatName(s)} (${gameState.redCounts[s]}/26):`;
       const cards = document.createElement('span');
       cards.className = 'sd-cards';
       const reds = gameState.captured[s]
@@ -10557,7 +10691,7 @@ if (typeof module !== 'undefined' && module.exports) {
       return;
     }
     el.hidden = false;
-    $('curtainTitle').textContent = t('passCurtainTitle', { name: gameState.seatNames[gameState.turn] });
+    $('curtainTitle').textContent = t('passCurtainTitle', { name: displaySeatName(gameState.turn) });
     $('curtainDesc').textContent = t('passCurtainDesc');
   }
 
@@ -10819,7 +10953,7 @@ if (typeof module !== 'undefined' && module.exports) {
               hand: gameState.hands[assignedSeat].slice(),
               publicState: makePublicBroadcastState(assignedSeat)
             });
-            showToast(t('peerReconnected', { name: gameState.seatNames[assignedSeat] }));
+            showToast(t('peerReconnected', { name: displaySeatName(assignedSeat) }));
             broadcastP2PState();
           } else {
             p2pPeers.set(peerId, { seat: -1, role: 'spectator' });
@@ -10848,13 +10982,13 @@ if (typeof module !== 'undefined' && module.exports) {
           gameState.seatTypes[seat] = 'ai';
           gameState.controllerEpoch = (gameState.controllerEpoch || 0) + 1;
           gameState.seq = (gameState.seq || 0) + 1;
-          showToast(t('peerHandover', { name: gameState.seatNames[seat] }));
+          showToast(t('peerHandover', { name: displaySeatName(seat) }));
           renderAll();
           broadcastP2PState();
           scheduleAIIfNeeded();
         } else {
           const waitSec = Math.round(window.PickRedP2P.RECONNECT_WINDOW_MS / 1000);
-          showToast(t('peerDisconnected', { name: gameState.seatNames[seat], s: waitSec }));
+          showToast(t('peerDisconnected', { name: displaySeatName(seat), s: waitSec }));
           const tmr = setTimeout(() => {
             p2pReconnectTimers.delete(seat);
             if (!gameState || gameState.phase === 'ended') return;
@@ -10863,7 +10997,7 @@ if (typeof module !== 'undefined' && module.exports) {
             gameState.phase = 'ended';
             gameState.controllerEpoch = (gameState.controllerEpoch || 0) + 1;
             gameState.seq = (gameState.seq || 0) + 1;
-            showToast(t('peerTimeout', { name: gameState.seatNames[seat] }));
+            showToast(t('peerTimeout', { name: displaySeatName(seat) }));
             renderAll();
             broadcastP2PState();
           }, window.PickRedP2P.RECONNECT_WINDOW_MS);
@@ -11103,7 +11237,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     $('undoBtn').onclick = handleUndo;
     $('redoBtn').onclick = handleRedo;
-    $('evalToggleBtn').onclick = () => {
+    const toggleEval = () => {
       if (!isEvalAllowed()) return;
       prefs.evalOn = !prefs.evalOn;
       savePrefs();
@@ -11111,6 +11245,8 @@ if (typeof module !== 'undefined' && module.exports) {
       else { lastEval = null; hintedAction = null; }
       renderAll();
     };
+    $('evalToggleBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
     $('newRoundBtn').onclick = () => {
       const inProgress = gameState && gameState.phase === 'playing' && gameState.history.length > 0 && !isSpectator;
       if (inProgress && !newRoundArmed) {
@@ -11127,6 +11263,7 @@ if (typeof module !== 'undefined' && module.exports) {
     };
     $('resultNextBtn').onclick = () => startNewRound();
     $('resultReplayBtn').onclick = () => { reviewOverlayHidden = true; renderResultOverlay(); };
+    $('resultCloseBtn').onclick = () => { reviewOverlayHidden = true; renderResultOverlay(); };
 
     $('resetScoreBtn').onclick = () => {
       if (!resetScoreArmed) {

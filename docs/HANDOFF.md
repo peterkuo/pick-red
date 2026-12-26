@@ -57,3 +57,12 @@ node tools/test-e2e-edge.mjs
 ## 狀態（v002）
 - 全部 6 道品質驗收、千局無頭穩定性壓測與 `docs/REVIEW.md` Top 3 修繕皆 PASS（詳見 `AUDIT_REPORT.md` 與 `tools/state-test.mjs`）。
 - 待實機人工驗證：iPhone/Android 實體機安裝／頂端安全區清晰度、跨網路公網 NAT WebRTC 連線。
+
+## 桌機全滿屏與 UI 規範對齊（2026-12-27）
+- 依最新修訂 `POKER-GAME-SPEC.md` 完成 5 項對齊與修復：
+  1. **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：透過 CSS Grid ＋ `.workspace { display: contents }` 將 `.topbar` 收進右側欄（`308px–344px`）最上方（零重複 DOM id、不影響手機頂列），左側牌桌於 `1280×800` 下達 `912×782px`（`top=10px` 貼頂滿屏），並放寬桌牌（`clamp(72px, 6.2vw, 96px)`）與手牌（`clamp(78px, 6.8vw, 108px)`，2/3 人桌自動微調不溢位，實測 4 人桌手牌 `87px`）。
+  2. **明確標示玩家方位（18 語系全齊）**：`locales.js` 全部 18 語系補齊 `south` / `seatWithYou` 並在地化 `west`/`north`/`east`；`app.js` 新增 `compassKey()`、`seatNameWithYou()`、`displaySeatName()`，使牌桌座位、計分板、記牌明細、對局紀錄與結算明細一致顯示 `南家（你）` / `South (You)`（P2P 客端依自身座位動態顯示對應方位加「你」；同機傳玩維持 `座位 N`）。
+  3. **指標事件隔離與座標 Hit-Test**：為 `.stock-back`、`.pts-pip`、`.pcard-svg` 與 `.card-btn` 偽元素補齊 `pointer-events: none`；`test-e2e-edge.mjs` 加入手牌與桌牌按鈕中心與下半部 `document.elementFromPoint` 命中驗證。
+  4. **消滅偽按鈕與補齊結算關閉鍵**：將 `#evalStatusTag` 由 `<span>` 改為真正可點擊切換的 `<button type="button" aria-pressed>` 並與 `#evalToggleBtn` 共用 `toggleEval()`；於 `#roundResult .result-card` 右上角（`inset-inline-end` 支援 RTL）補上低調 `#resultCloseBtn`（`×`）關閉鍵以便檢視殘餘牌面。
+  5. **順帶修正 `handleRedo()` AI 停滯**：Redo 回到 `redoStack.length === 0` 且輪到 AI 時補呼 `scheduleAIIfNeeded()`；於 `test-e2e-edge.mjs` 補齊 `catch` 印錯與 `server.closeAllConnections?.()` 防止吞錯。
+- 驗證結果：`node tools/offline.mjs` 重建；`node --test tools/verify.mjs` → `16/16 pass`；`stability-lint.mjs` → `0 error(s), 0 warn(s)`；`node tools/test-e2e-edge.mjs` → `PASS`（桌機 `1280×800` `table=912x782 top=10px card=87px` 0px 溢出、手機 `390×844` 0px 溢出、`eval-pill=toggleable`、`result-close=OK`、`seat-compass=OK`、`hit-test=OK`、0 console error）。

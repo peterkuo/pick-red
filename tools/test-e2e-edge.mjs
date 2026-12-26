@@ -132,13 +132,48 @@ try {
     fwdText: document.getElementById('redoBtn')?.textContent,
     moreAppsHref: document.getElementById('moreAppsLink')?.href,
     cells: document.querySelectorAll('#deckMatrix .dm-cell').length,
-    seats: document.querySelectorAll('#playerCapturedList .played-seat-card').length
+    seats: document.querySelectorAll('#playerCapturedList .played-seat-card').length,
+    tableRect: (() => { const r = document.querySelector('.pane-table').getBoundingClientRect(); return { top: r.top, left: r.left, width: r.width, height: r.height }; })(),
+    topbarRect: (() => { const r = document.querySelector('.topbar').getBoundingClientRect(); return { top: r.top, left: r.left, width: r.width, height: r.height }; })(),
+    handCardW: document.querySelector('#playerHand .card-btn')?.getBoundingClientRect().width || 0,
+    tableCardW: document.querySelector('#tablePool .table-card-btn')?.getBoundingClientRect().width || 0,
+    selfText: document.getElementById('seatSelf')?.textContent || '',
+    sbText: document.getElementById('scoreboardGrid')?.textContent || '',
+    trackerSelfText: document.querySelector('#playerCapturedList .played-seat-card')?.textContent || '',
+    evalPillTag: document.getElementById('evalStatusTag')?.tagName || '',
+    handHitOk: (() => {
+      const btn = document.querySelector('#playerHand .card-btn');
+      if (!btn) return false;
+      const r = btn.getBoundingClientRect();
+      const topHit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.5);
+      const botHit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.8);
+      return (topHit === btn || btn.contains(topHit)) && (botHit === btn || btn.contains(botHit));
+    })(),
+    tableHitOk: (() => {
+      const btn = document.querySelector('#tablePool .table-card-btn');
+      if (!btn) return false;
+      const r = btn.getBoundingClientRect();
+      const topHit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.5);
+      const botHit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.8);
+      return (topHit === btn || btn.contains(topHit)) && (botHit === btn || btn.contains(botHit));
+    })()
   })`);
   assert.equal(dInfo.lang, 'zh-TW');
   assert.match(dInfo.version, /^v\d{3,} by TaiOne$/);
   assert.equal(dInfo.overflow, false, 'Desktop horizontal overflow!');
   assert.equal(dInfo.hasSide, true);
   assert.equal(dInfo.mobileTabsHidden, true);
+  assert.ok(Math.abs(dInfo.tableRect.top - dInfo.topbarRect.top) <= 2, `Desktop left table must align with topbar top (table=${dInfo.tableRect.top}, topbar=${dInfo.topbarRect.top})`);
+  assert.ok(dInfo.tableRect.height >= 760, `Desktop left table must span full viewport height, got ${dInfo.tableRect.height}px`);
+  assert.ok(dInfo.tableRect.width >= 832, `Desktop left table must take >=65% width, got ${dInfo.tableRect.width}px`);
+  assert.ok(dInfo.topbarRect.left >= dInfo.tableRect.left + dInfo.tableRect.width, 'Desktop topbar must be tucked inside right sidebar');
+  assert.ok(dInfo.handCardW >= 78 && dInfo.tableCardW >= 72, `Desktop cards should scale up comfortably (hand=${dInfo.handCardW}, table=${dInfo.tableCardW})`);
+  assert.match(dInfo.selfText, /南家（你）/, 'Self seat must show compass + (你)');
+  assert.match(dInfo.sbText, /南家（你）/, 'Scoreboard must show 南家（你）');
+  assert.match(dInfo.trackerSelfText, /南家（你）/, 'Tracker seat card must show 南家（你）');
+  assert.equal(dInfo.evalPillTag, 'BUTTON', '#evalStatusTag must be a real clickable <button>');
+  assert.equal(dInfo.handHitOk, true, 'Hand card center & lower-half hit-test must hit the card button');
+  assert.equal(dInfo.tableHitOk, true, 'Table card center & lower-half hit-test must hit the card button');
   assert.equal(dInfo.handSvg, 6, 'Default 4P Pick Red deals 6 hand cards');
   assert.equal(dInfo.tableSvg, 4, 'Default opening table has 4 cards');
   assert.equal(dInfo.cells, 52, 'Card tracker must render 52 cells');
@@ -148,11 +183,24 @@ try {
   assert.doesNotMatch(dInfo.fwdText, /重做/);
   assert.equal(dInfo.moreAppsHref, 'https://peterkuo.github.io/webApps/');
 
-  // Toggle Evaluation panel
-  await desk.client.eval(`document.getElementById('sideTabEval').click(); document.getElementById('evalToggleBtn').click()`);
+  // Toggle Evaluation panel via both toolbar button and header status pill button
+  await desk.client.eval(`document.getElementById('sideTabEval').click(); document.getElementById('evalStatusTag').click()`);
   await wait(250);
-  const evalTxt = await desk.client.eval(`document.getElementById('evalBody').textContent`);
-  assert.ok(evalTxt.length > 10, 'Eval panel should populate');
+  const evalOnCheck = await desk.client.eval(`({
+    txt: document.getElementById('evalBody').textContent,
+    pillPressed: document.getElementById('evalStatusTag').getAttribute('aria-pressed'),
+    btnPressed: document.getElementById('evalToggleBtn').getAttribute('aria-pressed'),
+    pillTxt: document.getElementById('evalStatusTag').textContent
+  })`);
+  assert.ok(evalOnCheck.txt.length > 10, 'Eval panel should populate when pill clicked');
+  assert.equal(evalOnCheck.pillPressed, 'true', '#evalStatusTag must toggle on');
+  assert.equal(evalOnCheck.btnPressed, 'true', '#evalToggleBtn must sync with pill');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(120);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'false', '#evalStatusTag must toggle off');
+  assert.equal(await desk.client.eval(`document.getElementById('evalToggleBtn').getAttribute('aria-pressed')`), 'false', '#evalToggleBtn must sync off');
+  await desk.client.eval(`document.getElementById('evalToggleBtn').click()`);
+  await wait(150);
 
   // Share dialog QR <svg> check
   await desk.client.eval(`document.getElementById('shareBtn').click()`);
@@ -188,6 +236,26 @@ try {
   await wait(150);
   assert.ok((await desk.client.eval(`window.PickRedApp.getState().undoCount`)) >= 1);
 
+  // Wait for AI's last play to open roundResult overlay, verify compass label & × close button
+  await wait(700);
+  const resInfo = await desk.client.eval(`({
+    phase: window.PickRedApp.getState().phase,
+    open: !document.getElementById('roundResult').hidden,
+    logText: document.getElementById('moveLog')?.textContent || '',
+    scoresText: document.getElementById('resultScores')?.textContent || '',
+    showdownText: document.getElementById('showdownPiles')?.textContent || '',
+    hasCloseBtn: !!document.getElementById('resultCloseBtn')
+  })`);
+  assert.equal(resInfo.phase, 'ended', 'Puzzle p2-double-red5 should end after AI plays last card');
+  assert.equal(resInfo.open, true, 'Result overlay should appear at round end');
+  assert.equal(resInfo.hasCloseBtn, true, 'Result overlay must have × close button');
+  assert.match(resInfo.logText, /南家（你）/, 'Move log must show 南家（你）');
+  assert.match(resInfo.scoresText, /南家（你）/, 'Result scores must show 南家（你）');
+  assert.match(resInfo.showdownText, /南家（你）/, 'Showdown piles must show 南家（你）');
+  await desk.client.eval(`document.getElementById('resultCloseBtn').click()`);
+  await wait(100);
+  assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), true, 'Result overlay × must dismiss modal');
+
   // Record Export -> Paste Import roundtrip (#ioDialog)
   await desk.client.eval(`document.getElementById('ioBtn').click()`);
   await wait(150);
@@ -204,6 +272,7 @@ try {
   await wait(600);
   const mOv0 = await mob.client.eval(`document.documentElement.scrollWidth - window.innerWidth`);
   assert.ok(mOv0 <= 0, `Mobile table overflow: ${mOv0}px`);
+  assert.match(await mob.client.eval(`document.getElementById('seatSelf')?.textContent || ''`), /南家（你）/, 'Mobile self seat must show 南家（你）');
 
   // Verify mobile Table tab keeps primary toolbar visible & 44px tap targets
   const mobBar = await mob.client.eval(`(() => {
@@ -263,10 +332,14 @@ try {
   assert.equal(await off.client.eval(`document.querySelectorAll('#playerHand svg.pcard-svg').length`), 6);
 
   assert.equal(errors.length, 0, 'Browser errors:\n' + errors.join('\n'));
-  console.log(`PASS e2e-edge: desktop(1280x800)=0px, mobile(390x844)=${mOv0}px, 4-tabs-keep-sel=OK, match-highlight=2, qr-svg=${qrCheck.w}x${qrCheck.h}, undo/redo/io=OK, p2p-dual-tab=OK, offline-file=OK, errors=0`);
+  console.log(`PASS e2e-edge: desktop(1280x800)=0px (table=${Math.round(dInfo.tableRect.width)}x${Math.round(dInfo.tableRect.height)} top=${dInfo.tableRect.top}px card=${Math.round(dInfo.handCardW)}px), mobile(390x844)=${mOv0}px, eval-pill=toggleable, result-close=OK, seat-compass=OK, hit-test=OK, 4-tabs-keep-sel=OK, match-highlight=2, qr-svg=${qrCheck.w}x${qrCheck.h}, undo/redo/io=OK, p2p-dual-tab=OK, offline-file=OK, errors=0`);
   desk.client.close(); mob.client.close(); host.client.close(); guest.client.close(); off.client.close();
+} catch (err) {
+  console.error('FAIL e2e-edge:', err?.stack || err);
+  process.exitCode = 1;
 } finally {
   try { proc.kill('SIGKILL'); } catch { /* ignore */ }
+  server.closeAllConnections?.();
   server.close();
   await wait(250);
   try { rmSync(userData, { recursive: true, force: true }); } catch { /* ignore */ }

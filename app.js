@@ -290,6 +290,8 @@
 
     const offlineEl = $('offline');
     if (offlineEl) offlineEl.setAttribute('download', 'pick-red.html');
+    const rcBtn = $('resultCloseBtn');
+    if (rcBtn) rcBtn.setAttribute('aria-label', t('close'));
 
     renderAll();
   }
@@ -310,13 +312,30 @@
     }
   }
 
+  function compassKey(seat, n) {
+    if (n === 2) return seat === 0 ? 'south' : 'north';
+    if (n === 3) return ['south', 'west', 'east'][seat] || 'south';
+    return ['south', 'west', 'north', 'east'][seat] || 'south';
+  }
+
+  function seatNameWithYou(seat, n) {
+    return t('seatWithYou', { seat: t(compassKey(seat, n)) });
+  }
+
   function defaultSeatNames(n) {
     if (playMode === 'local') {
       return Array.from({ length: n }, (_, i) => t('seatLabel', { n: i + 1 }));
     }
-    if (n === 2) return [t('you'), t('north')];
-    if (n === 3) return [t('you'), t('west'), t('east')];
-    return [t('you'), t('west'), t('north'), t('east')];
+    return Array.from({ length: n }, (_, i) => (i === 0 ? seatNameWithYou(i, n) : t(compassKey(i, n))));
+  }
+
+  function displaySeatName(seat) {
+    if (!gameState) return '';
+    const n = gameState.rules.playerCount;
+    if (playMode === 'local') return gameState.seatNames[seat] || t('seatLabel', { n: seat + 1 });
+    const base = t(compassKey(seat, n));
+    if (!isSpectator && seat === viewingSeat) return t('seatWithYou', { seat: base });
+    return base;
   }
 
   function applyAppearance() {
@@ -546,7 +565,7 @@
         if (slot) slot.classList.remove('flip-fresh');
       }, 650);
     }
-    if (lastHist && lastHist.swept) showToast(t('toastSweep', { name: gameState.seatNames[lastHist.seat] }));
+    if (lastHist && lastHist.swept) showToast(t('toastSweep', { name: displaySeatName(lastHist.seat) }));
     else if (gameState.step === 'flip_choose' && isMyActiveTurn()) showToast(t('toastFlipChoose'));
 
     if (gameState.phase === 'ended') {
@@ -591,7 +610,7 @@
         applyUndoStep();
         if (p2pIsHost) broadcastP2PState();
       } else {
-        const msg = { type: 'undo_req', fromSeat: viewingSeat, name: gameState.seatNames[viewingSeat] };
+        const msg = { type: 'undo_req', fromSeat: viewingSeat, name: displaySeatName(viewingSeat) };
         if (p2pIsHost) transport.broadcast(msg, 'player');
         else transport.sendTo(transport.hostPeerId, msg);
         showToast(t('undoRequestTitle') + '…');
@@ -602,7 +621,7 @@
       const humanCount = gameState.seatTypes.filter(x => x === 'human').length;
       if (humanCount >= 2) {
         pendingUndoFrom = 'local';
-        $('undoReqDesc').textContent = t('undoRequestDesc', { name: gameState.seatNames[viewingSeat] });
+        $('undoReqDesc').textContent = t('undoRequestDesc', { name: displaySeatName(viewingSeat) });
         $('undoReqDialog').showModal();
         return;
       }
@@ -673,6 +692,7 @@
     lastEval = null;
     if (gameState.phase === 'ended') reviewOverlayHidden = false;
     renderAll();
+    if (gameState.phase === 'playing' && redoStack.length === 0) scheduleAIIfNeeded();
   }
 
   // ---- Evaluation ("◎ Eval") ----
@@ -765,7 +785,7 @@
     chip.className = 'seat-chip';
     const nm = document.createElement('span');
     nm.className = 'seat-name';
-    nm.textContent = gameState.seatNames[realSeat];
+    nm.textContent = displaySeatName(realSeat);
     const role = document.createElement('span');
     role.className = 'seat-role';
     role.textContent = gameState.seatTypes[realSeat] === 'ai'
@@ -838,7 +858,7 @@
     const selfChip = document.createElement('div');
     selfChip.className = 'self-chip';
     const snm = document.createElement('strong');
-    snm.textContent = gameState.seatNames[selfSeat];
+    snm.textContent = displaySeatName(selfSeat);
     const scnt = document.createElement('span');
     scnt.className = 'seat-count';
     scnt.textContent = String(gameState.hands[selfSeat].length);
@@ -928,14 +948,14 @@
     }
 
     if (gameState.phase === 'ended') {
-      const winNames = gameState.winners.map(w => gameState.seatNames[w]).join(' / ');
+      const winNames = gameState.winners.map(w => displaySeatName(w)).join(' / ');
       turnBanner.textContent = t('winnerText', { name: winNames, r: gameState.roundNo });
     } else if (myTurn && gameState.step === 'flip_choose') {
       turnBanner.textContent = t('flipChooseBanner', { c: formatPlainCard(gameState.pendingFlipCard) });
     } else if (myTurn) {
       turnBanner.textContent = t('yourTurn');
     } else {
-      turnBanner.textContent = t('seatTurn', { name: gameState.seatNames[gameState.turn] });
+      turnBanner.textContent = t('seatTurn', { name: displaySeatName(gameState.turn) });
     }
 
     // Active card for highlighting matches on the table
@@ -1120,7 +1140,7 @@
       cell.className = 'sb-cell';
       const nm = document.createElement('span');
       nm.className = 'sb-name';
-      nm.textContent = gameState.seatNames[s];
+      nm.textContent = displaySeatName(s);
       const val = document.createElement('span');
       const v = totals[s] || 0;
       val.className = 'sb-val ' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
@@ -1230,7 +1250,7 @@
       const head = document.createElement('div');
       head.className = 'played-seat-head';
       const nm = document.createElement('strong');
-      nm.textContent = gameState.seatNames[seat];
+      nm.textContent = displaySeatName(seat);
       const meta = document.createElement('span');
       meta.className = 'played-seat-meta';
       const bonusStr = (gameState.bonuses[seat] || []).map(formatBonusCode).join(' ');
@@ -1270,7 +1290,7 @@
       const li = document.createElement('li');
       const seat = document.createElement('span');
       seat.className = 'log-seat';
-      seat.textContent = gameState.seatNames[h.seat] + ':';
+      seat.textContent = displaySeatName(h.seat) + ':';
       li.append(seat);
 
       if (h.action === 'leftover') {
@@ -1306,6 +1326,8 @@
     const allowed = isEvalAllowed();
     btn.setAttribute('aria-pressed', String(Boolean(prefs.evalOn && allowed)));
     btn.disabled = !allowed;
+    tag.setAttribute('aria-pressed', String(Boolean(prefs.evalOn && allowed)));
+    tag.disabled = !allowed;
 
     if (!allowed) {
       tag.textContent = t('evalLocked');
@@ -1400,7 +1422,7 @@
     }
     ov.hidden = false;
     $('resultHeadline').textContent = t('roundComplete');
-    const winNames = gameState.winners.map(w => gameState.seatNames[w]).join(' / ');
+    const winNames = gameState.winners.map(w => displaySeatName(w)).join(' / ');
     $('resultSub').textContent = t('winnerText', { name: winNames, r: gameState.roundNo }) +
       ` · ${t('thresholdShort', { n: Core.thresholdForRules(gameState.rules) })}`;
 
@@ -1419,7 +1441,7 @@
       const row = document.createElement('div');
       row.className = 'rs-row';
       const nm = document.createElement('span');
-      nm.textContent = gameState.seatNames[s];
+      nm.textContent = displaySeatName(s);
       const sc = document.createElement('span');
       sc.dir = 'ltr';
       const net = gameState.netScores[s];
@@ -1434,7 +1456,7 @@
       const row = document.createElement('div');
       row.className = 'sd-row';
       const nm = document.createElement('strong');
-      nm.textContent = `${gameState.seatNames[s]} (${gameState.redCounts[s]}/26):`;
+      nm.textContent = `${displaySeatName(s)} (${gameState.redCounts[s]}/26):`;
       const cards = document.createElement('span');
       cards.className = 'sd-cards';
       const reds = gameState.captured[s]
@@ -1454,7 +1476,7 @@
       return;
     }
     el.hidden = false;
-    $('curtainTitle').textContent = t('passCurtainTitle', { name: gameState.seatNames[gameState.turn] });
+    $('curtainTitle').textContent = t('passCurtainTitle', { name: displaySeatName(gameState.turn) });
     $('curtainDesc').textContent = t('passCurtainDesc');
   }
 
@@ -1716,7 +1738,7 @@
               hand: gameState.hands[assignedSeat].slice(),
               publicState: makePublicBroadcastState(assignedSeat)
             });
-            showToast(t('peerReconnected', { name: gameState.seatNames[assignedSeat] }));
+            showToast(t('peerReconnected', { name: displaySeatName(assignedSeat) }));
             broadcastP2PState();
           } else {
             p2pPeers.set(peerId, { seat: -1, role: 'spectator' });
@@ -1745,13 +1767,13 @@
           gameState.seatTypes[seat] = 'ai';
           gameState.controllerEpoch = (gameState.controllerEpoch || 0) + 1;
           gameState.seq = (gameState.seq || 0) + 1;
-          showToast(t('peerHandover', { name: gameState.seatNames[seat] }));
+          showToast(t('peerHandover', { name: displaySeatName(seat) }));
           renderAll();
           broadcastP2PState();
           scheduleAIIfNeeded();
         } else {
           const waitSec = Math.round(window.PickRedP2P.RECONNECT_WINDOW_MS / 1000);
-          showToast(t('peerDisconnected', { name: gameState.seatNames[seat], s: waitSec }));
+          showToast(t('peerDisconnected', { name: displaySeatName(seat), s: waitSec }));
           const tmr = setTimeout(() => {
             p2pReconnectTimers.delete(seat);
             if (!gameState || gameState.phase === 'ended') return;
@@ -1760,7 +1782,7 @@
             gameState.phase = 'ended';
             gameState.controllerEpoch = (gameState.controllerEpoch || 0) + 1;
             gameState.seq = (gameState.seq || 0) + 1;
-            showToast(t('peerTimeout', { name: gameState.seatNames[seat] }));
+            showToast(t('peerTimeout', { name: displaySeatName(seat) }));
             renderAll();
             broadcastP2PState();
           }, window.PickRedP2P.RECONNECT_WINDOW_MS);
@@ -2000,7 +2022,7 @@
 
     $('undoBtn').onclick = handleUndo;
     $('redoBtn').onclick = handleRedo;
-    $('evalToggleBtn').onclick = () => {
+    const toggleEval = () => {
       if (!isEvalAllowed()) return;
       prefs.evalOn = !prefs.evalOn;
       savePrefs();
@@ -2008,6 +2030,8 @@
       else { lastEval = null; hintedAction = null; }
       renderAll();
     };
+    $('evalToggleBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
     $('newRoundBtn').onclick = () => {
       const inProgress = gameState && gameState.phase === 'playing' && gameState.history.length > 0 && !isSpectator;
       if (inProgress && !newRoundArmed) {
@@ -2024,6 +2048,7 @@
     };
     $('resultNextBtn').onclick = () => startNewRound();
     $('resultReplayBtn').onclick = () => { reviewOverlayHidden = true; renderResultOverlay(); };
+    $('resultCloseBtn').onclick = () => { reviewOverlayHidden = true; renderResultOverlay(); };
 
     $('resetScoreBtn').onclick = () => {
       if (!resetScoreArmed) {
