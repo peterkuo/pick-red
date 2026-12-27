@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-felt="pine">
+<html lang="en" dir="ltr" data-felt="pine" data-shell="warm" data-theme-tone="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
-  <meta name="description" content="Pick Red — classic Taiwanese fishing card game (2–4 players) with smart Bayesian AI (Lv.1–6), live card tracker, real-time evaluation, variants, puzzles, zero-trust Mental Poker P2P, and offline HTML.">
+  <meta name="description" content="Pick Red — classic Taiwanese fishing card game (2–4 players) with smart Bayesian AI (Lv.1–6), live card tracker, real-time evaluation, variants, puzzles, Mental Poker SRA P2P, and offline HTML.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Pick Red">
-  <meta property="og:description" content="Classic 2–4 player Pick Red with card tracker, Bayesian Lv.1–6 AI, real-time evaluation, rule variants, endgame puzzles, and zero-trust Mental Poker progressive stock flip P2P.">
+  <meta property="og:description" content="Classic 2–4 player Pick Red with card tracker, Bayesian Lv.1–6 AI, real-time evaluation, rule variants, endgame puzzles, and Mental Poker progressive stock flip P2P.">
   <title>Pick Red</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -36,7 +36,7 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Pick Red</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v003 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -138,6 +138,9 @@
         </div>
       </section>
 
+      <!-- Desktop Draggable Sidebar Resizer (>= 960px) -->
+      <div id="paneResizer" class="pane-resizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" aria-valuemin="300" aria-valuemax="640" aria-valuenow="344" tabindex="0"></div>
+
       <!-- Right Column: Scoreboard, Side Tabs (Tracker / Record / Eval) -->
       <aside id="paneSide" class="pane-side" data-side-tab="tracker">
         <!-- Scoreboard -->
@@ -221,6 +224,87 @@
     </div>
   </div>
 
+  <!-- Help Dialog (?) — kept as first <dialog> for R111/R168 -->
+  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
+    <div class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
+    </div>
+    <div class="dialog-scroll help-body">
+      <section class="help-pref">
+        <h3 data-text="appearance">Appearance</h3>
+        <div class="rules-grid">
+          <label class="field-check"><span data-text="language">Language</span>
+            <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+          </label>
+          <label class="field-check"><span data-text="feltTheme">Table felt</span>
+            <select id="helpFeltSelect" class="ctrl-select">
+              <option value="pine" data-text="feltPine">Pine Green</option>
+              <option value="linen" data-text="feltLinen">Warm Linen</option>
+              <option value="navy" data-text="feltNavy">Deep Navy</option>
+              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
+            </select>
+          </label>
+          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
+        </div>
+        <div class="shell-theme-group">
+          <span class="shell-theme-label" data-text="shellTheme">Background &amp; panel eye-care tint</span>
+          <div class="shell-swatches" id="helpShellSwatches" role="radiogroup" aria-label="Background & panel eye-care tint">
+            <button type="button" class="shell-swatch active" data-swatch="warm" role="radio" aria-checked="true" aria-label="Warm Cream" title="Warm Cream" style="--sw:#f4f1e8;--sw-ring:#38574a"></button>
+            <button type="button" class="shell-swatch" data-swatch="parchment" role="radio" aria-checked="false" aria-label="Soft Parchment" title="Soft Parchment" style="--sw:#ded8ca;--sw-ring:#284a3b"></button>
+            <button type="button" class="shell-swatch" data-swatch="moss" role="radio" aria-checked="false" aria-label="Forest Mist" title="Forest Mist" style="--sw:#d1ddd5;--sw-ring:#214836"></button>
+            <button type="button" class="shell-swatch" data-swatch="stone" role="radio" aria-checked="false" aria-label="Stone Gray" title="Stone Gray" style="--sw:#d7dcd9;--sw-ring:#254a3c"></button>
+            <button type="button" class="shell-swatch" data-swatch="pineDark" role="radio" aria-checked="false" aria-label="Pine Ink" title="Pine Ink" style="--sw:#17211d;--sw-ring:#83d4ad"></button>
+            <button type="button" class="shell-swatch" data-swatch="walnut" role="radio" aria-checked="false" aria-label="Walnut Dark" title="Walnut Dark" style="--sw:#1e1b18;--sw-ring:#85d1a9"></button>
+            <label class="shell-swatch-custom" for="helpShellColor" title="Custom color">
+              <input id="helpShellColor" type="color" value="#e6dfd3" aria-label="Custom background color">
+              <span class="shell-custom-dot" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <div class="help-sections" data-html-text="helpSections">
+        <p data-text="helpPlay"></p>
+        <p data-text="helpScoring"></p>
+        <p data-text="helpUndo"></p>
+        <p data-text="helpEval"></p>
+        <p data-text="helpCrypto"></p>
+        <p data-text="helpLeisure"></p>
+      </div>
+
+      <!-- web:install -->
+      <div class="install-block">
+        <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+        <p data-text="browserUpdates"></p>
+        <span id="updateStatus" role="status"></span>
+        <a id="offline" href="./offline.html" download="pick-red.html">
+          <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+        </a>
+        <p data-text="downloadHelp"></p>
+        <details id="versions">
+          <summary data-text="pastTitle">Version history</summary>
+          <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+          <p data-text="pastHint"></p>
+          <p id="versionNotice" role="status" hidden></p>
+          <ul id="pastVersions"></ul>
+          <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+        </details>
+        <h3>iPhone / iPad</h3>
+        <p data-text="installApple"></p>
+        <h3>Android</h3>
+        <p data-text="installAndroid"></p>
+      </div>
+      <!-- /web:install -->
+
+      <footer class="help-footer">
+        <p data-text="author"></p>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+      </footer>
+    </div>
+  </dialog>
+
   <!-- Undo Request Modal (Human-to-Human consent rule) -->
   <dialog id="undoReqDialog" class="modal-dialog" aria-labelledby="undoReqTitle">
     <h2 id="undoReqTitle" data-text="undoRequestTitle">Undo request</h2>
@@ -263,7 +347,8 @@
           </select>
         </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
-          <p class="hint-note" data-text="p2pCryptoNote">Zero-trust Mental Poker (SRA) deal + progressive stock flip. AI seats run transparently on the host device.</p>
+          <h4 class="p2p-lobby-title" data-text="p2pLobbyTitle">Online Lobby</h4>
+          <p class="hint-note" data-text="p2pCryptoNote">Mental Poker (SRA) deal + progressive stock flip with post-round verification. AI seats run transparently on the host device.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
             <input id="joinRoomInput" class="text-input room-input" type="text" maxlength="4" placeholder="ABCD" aria-label="Room code">
@@ -394,72 +479,6 @@
         <button id="shareCopyRecordBtn" type="button" class="act-btn" data-text="copyRecord">Copy Record</button>
         <button id="shareNativeBtn" type="button" class="act-btn" data-text="nativeShare" hidden>System Share</button>
       </div>
-    </div>
-  </dialog>
-
-  <!-- Help Dialog (?) -->
-  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
-    <div class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
-    </div>
-    <div class="dialog-scroll help-body">
-      <section class="help-pref">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="language">Language</span>
-            <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
-          </label>
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="helpFeltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </section>
-
-      <div class="help-sections" data-html-text="helpSections">
-        <p data-text="helpPlay"></p>
-        <p data-text="helpScoring"></p>
-        <p data-text="helpUndo"></p>
-        <p data-text="helpEval"></p>
-        <p data-text="helpCrypto"></p>
-        <p data-text="helpLeisure"></p>
-      </div>
-
-      <!-- web:install -->
-      <div class="install-block">
-        <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-        <p data-text="browserUpdates"></p>
-        <span id="updateStatus" role="status"></span>
-        <a id="offline" href="./offline.html" download="pick-red.html">
-          <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-        </a>
-        <p data-text="downloadHelp"></p>
-        <details id="versions">
-          <summary data-text="pastTitle">Version history</summary>
-          <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-          <p data-text="pastHint"></p>
-          <p id="versionNotice" role="status" hidden></p>
-          <ul id="pastVersions"></ul>
-          <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-        </details>
-        <h3>iPhone / iPad</h3>
-        <p data-text="installApple"></p>
-        <h3>Android</h3>
-        <p data-text="installAndroid"></p>
-      </div>
-      <!-- /web:install -->
-
-      <footer class="help-footer">
-        <p data-text="author"></p>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
-      </footer>
     </div>
   </dialog>
 

@@ -59,6 +59,11 @@ node tools/test-e2e-edge.mjs
 - 待實機人工驗證：iPhone/Android 實體機安裝／頂端安全區清晰度、跨網路公網 NAT WebRTC 連線。
 
 ## 桌機全滿屏與 UI 規範對齊（2026-12-27）
+- `v004`（2026-12-27，Wave 2 撲克家族對齊）：
+  - **`R163` 綠絨桌校準護眼主題**：6 組色票＋自訂 `<input type="color">`（含亮度自動推導表層與 ≥7:1 文字對比）、深色模式記牌器/已吃牌/評估/結算全面 token 化（`--suit-red: #ff8c82`、`--suit-black: var(--ink)`、四色花色深色提亮）。
+  - **桌機可調寬側欄與容器響應縮放**：新增 `#paneResizer`（`300px–50%` 上限 `640px`、雙擊重設 `344px`、鍵盤可調、記憶持久化）及 `@container sidepane` 階梯放大記牌器與數字。
+  - **P2P 連線大廳與規範拉齊**：`#p2pLobbyBox` 補「連線大廳」標題（收斂於 `☰ 模式`、單機首屏純淨）；`#helpDialog` 移至首個 `<dialog>`（`R168`）；修復 `t(key)` raw fallback（`R095`）；對齊 `R105`/`R115`/`R154` 並更新 `version.js`、`index.html`、`offline.html`（`v004`）。
+  - **驗收全過**：`verify.mjs` 16/16、`stability-lint` 0 error/0 warn、`differential`/`properties`/`crypto-p2p`/`state-test` (1000 games, 0 errors)、`test-e2e-edge.mjs` (0 errors)、`stability-smoke` 8/8。
 - 依最新修訂 `POKER-GAME-SPEC.md` 完成 5 項對齊與修復：
   1. **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：透過 CSS Grid ＋ `.workspace { display: contents }` 將 `.topbar` 收進右側欄（`308px–344px`）最上方（零重複 DOM id、不影響手機頂列），左側牌桌於 `1280×800` 下達 `912×782px`（`top=10px` 貼頂滿屏），並放寬桌牌（`clamp(72px, 6.2vw, 96px)`）與手牌（`clamp(78px, 6.8vw, 108px)`，2/3 人桌自動微調不溢位，實測 4 人桌手牌 `87px`）。
   2. **明確標示玩家方位（18 語系全齊）**：`locales.js` 全部 18 語系補齊 `south` / `seatWithYou` 並在地化 `west`/`north`/`east`；`app.js` 新增 `compassKey()`、`seatNameWithYou()`、`displaySeatName()`，使牌桌座位、計分板、記牌明細、對局紀錄與結算明細一致顯示 `南家（你）` / `South (You)`（P2P 客端依自身座位動態顯示對應方位加「你」；同機傳玩維持 `座位 N`）。
