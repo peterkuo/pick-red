@@ -268,7 +268,8 @@ const messages = {
     "confirmNewRound": "Restart?",
     "confirmResetScores": "Confirm?",
     "customRules": "Custom Rules",
-    "shareResultSummary": "{title} — I scored {pts} pts ({net}{bonus})! Challenge me with these rules:"
+    "shareResultSummary": "{title} — I scored {pts} pts ({net}{bonus})! Challenge me with these rules:",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "p2pLobbyTitle": "連線大廳",
@@ -537,7 +538,8 @@ const messages = {
     "confirmNewRound": "確定重開？",
     "confirmResetScores": "確定歸零？",
     "customRules": "自訂細則",
-    "shareResultSummary": "{title}｜我拿到 {pts} 分（{net}{bonus}）！來挑戰這組規則："
+    "shareResultSummary": "{title}｜我拿到 {pts} 分（{net}{bonus}）！來挑戰這組規則：",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "p2pLobbyTitle": "联机大厅",
@@ -806,7 +808,8 @@ const messages = {
     "confirmNewRound": "确定重开？",
     "confirmResetScores": "确定清零？",
     "customRules": "自定义细则",
-    "shareResultSummary": "{title}｜我拿到 {pts} 分（{net}{bonus}）！来挑战这组规则："
+    "shareResultSummary": "{title}｜我拿到 {pts} 分（{net}{bonus}）！来挑战这组规则：",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "p2pLobbyTitle": "オンラインロビー",
@@ -1075,7 +1078,8 @@ const messages = {
     "confirmNewRound": "再開？",
     "confirmResetScores": "リセット？",
     "customRules": "詳細ルール",
-    "shareResultSummary": "{title}｜{pts}点（{net}{bonus}）獲得！このルールで挑戦："
+    "shareResultSummary": "{title}｜{pts}点（{net}{bonus}）獲得！このルールで挑戦：",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "p2pLobbyTitle": "온라인 로비",
@@ -1344,7 +1348,8 @@ const messages = {
     "confirmNewRound": "다시 시작?",
     "confirmResetScores": "초기화?",
     "customRules": "세부 규칙",
-    "shareResultSummary": "{title}｜{pts}점({net}{bonus}) 달성! 이 규칙으로 도전하세요:"
+    "shareResultSummary": "{title}｜{pts}점({net}{bonus}) 달성! 이 규칙으로 도전하세요:",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "p2pLobbyTitle": "Sala en línea",
@@ -1613,7 +1618,8 @@ const messages = {
     "confirmNewRound": "¿Reiniciar?",
     "confirmResetScores": "¿Confirmar?",
     "customRules": "Reglas personalizadas",
-    "shareResultSummary": "{title} — ¡Logré {pts} pts ({net}{bonus})! Rétame con estas reglas:"
+    "shareResultSummary": "{title} — ¡Logré {pts} pts ({net}{bonus})! Rétame con estas reglas:",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "p2pLobbyTitle": "Lobby Online",
@@ -1882,7 +1888,8 @@ const messages = {
     "confirmNewRound": "Reiniciar?",
     "confirmResetScores": "Confirmar?",
     "customRules": "Regras personalizadas",
-    "shareResultSummary": "{title} — Fiz {pts} pts ({net}{bonus})! Desafie-me com estas regras:"
+    "shareResultSummary": "{title} — Fiz {pts} pts ({net}{bonus})! Desafie-me com estas regras:",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "p2pLobbyTitle": "Salon en ligne",
@@ -2151,7 +2158,8 @@ const messages = {
     "confirmNewRound": "Recommencer ?",
     "confirmResetScores": "Confirmer ?",
     "customRules": "Règles personnalisées",
-    "shareResultSummary": "{title} — J’ai fait {pts} pts ({net}{bonus}) ! Défiez-moi avec ces règles :"
+    "shareResultSummary": "{title} — J’ai fait {pts} pts ({net}{bonus}) ! Défiez-moi avec ces règles :",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "p2pLobbyTitle": "Online-Lobby",
@@ -2420,7 +2428,8 @@ const messages = {
     "confirmNewRound": "Neu starten?",
     "confirmResetScores": "Bestätigen?",
     "customRules": "Eigene Regeln",
-    "shareResultSummary": "{title} — Ich habe {pts} Pkt. ({net}{bonus}) erzielt! Fordere mich heraus:"
+    "shareResultSummary": "{title} — Ich habe {pts} Pkt. ({net}{bonus}) erzielt! Fordere mich heraus:",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "p2pLobbyTitle": "Lobby online",
@@ -2689,7 +2698,8 @@ const messages = {
     "confirmNewRound": "Ricominciare?",
     "confirmResetScores": "Confermare?",
     "customRules": "Regole personalizzate",
-    "shareResultSummary": "{title} — Ho fatto {pts} pt ({net}{bonus})! Sfidami con queste regole:"
+    "shareResultSummary": "{title} — Ho fatto {pts} pt ({net}{bonus})! Sfidami con queste regole:",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "p2pLobbyTitle": "Онлайн-лобби",
@@ -2958,7 +2968,8 @@ const messages = {
     "confirmNewRound": "Заново?",
     "confirmResetScores": "Сбросить?",
     "customRules": "Свои правила",
-    "shareResultSummary": "{title} — Мой счёт: {pts} очк. ({net}{bonus})! Сыграй по этим правилам:"
+    "shareResultSummary": "{title} — Мой счёт: {pts} очк. ({net}{bonus})! Сыграй по этим правилам:",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "p2pLobbyTitle": "Çevrimiçi Lobi",
@@ -3227,7 +3238,8 @@ const messages = {
     "confirmNewRound": "Yeniden?",
     "confirmResetScores": "Onayla?",
     "customRules": "Özel Kurallar",
-    "shareResultSummary": "{title} — {pts} puan ({net}{bonus}) aldım! Bu kurallarla meydan oku:"
+    "shareResultSummary": "{title} — {pts} puan ({net}{bonus}) aldım! Bu kurallarla meydan oku:",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "p2pLobbyTitle": "غرفة اللعب عبر الإنترنت",
@@ -3496,7 +3508,8 @@ const messages = {
     "confirmNewRound": "إعادة؟",
     "confirmResetScores": "تأكيد؟",
     "customRules": "قواعد مخصصة",
-    "shareResultSummary": "{title} — حققت {pts} نقطة ({net}{bonus})! تحدَّني بهذه القواعد:"
+    "shareResultSummary": "{title} — حققت {pts} نقطة ({net}{bonus})! تحدَّني بهذه القواعد:",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "p2pLobbyTitle": "ऑनलाइन लॉबी",
@@ -3765,7 +3778,8 @@ const messages = {
     "confirmNewRound": "फिर से?",
     "confirmResetScores": "पुष्टि करें?",
     "customRules": "कस्टम नियम",
-    "shareResultSummary": "{title} — मैंने {pts} अंक ({net}{bonus}) बनाए! इन नियमों से चुनौती दें:"
+    "shareResultSummary": "{title} — मैंने {pts} अंक ({net}{bonus}) बनाए! इन नियमों से चुनौती दें:",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "p2pLobbyTitle": "অনলাইন লবি",
@@ -4034,7 +4048,8 @@ const messages = {
     "confirmNewRound": "আবার শুরু?",
     "confirmResetScores": "নিশ্চিত?",
     "customRules": "কাস্টম নিয়ম",
-    "shareResultSummary": "{title} — আমি {pts} পয়েন্ট ({net}{bonus}) পেয়েছি! এই নিয়মে চ্যালেঞ্জ করুন:"
+    "shareResultSummary": "{title} — আমি {pts} পয়েন্ট ({net}{bonus}) পেয়েছি! এই নিয়মে চ্যালেঞ্জ করুন:",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "p2pLobbyTitle": "Lobi Online",
@@ -4303,7 +4318,8 @@ const messages = {
     "confirmNewRound": "Ulang?",
     "confirmResetScores": "Konfirmasi?",
     "customRules": "Aturan Kustom",
-    "shareResultSummary": "{title} — Skor saya {pts} poin ({net}{bonus})! Tantang saya dengan aturan ini:"
+    "shareResultSummary": "{title} — Skor saya {pts} poin ({net}{bonus})! Tantang saya dengan aturan ini:",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "p2pLobbyTitle": "Sảnh trực tuyến",
@@ -4572,7 +4588,8 @@ const messages = {
     "confirmNewRound": "Chơi lại?",
     "confirmResetScores": "Xác nhận?",
     "customRules": "Luật tùy chỉnh",
-    "shareResultSummary": "{title} — Tôi đạt {pts} điểm ({net}{bonus})! Thử sức với luật này:"
+    "shareResultSummary": "{title} — Tôi đạt {pts} điểm ({net}{bonus})! Thử sức với luật này:",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "p2pLobbyTitle": "ล็อบบี้ออนไลน์",
@@ -4841,7 +4858,8 @@ const messages = {
     "confirmNewRound": "เริ่มใหม่?",
     "confirmResetScores": "ยืนยัน?",
     "customRules": "กติกากำหนดเอง",
-    "shareResultSummary": "{title} — ฉันได้ {pts} คะแนน ({net}{bonus})! มาท้าชิงด้วยกติกานี้:"
+    "shareResultSummary": "{title} — ฉันได้ {pts} คะแนน ({net}{bonus})! มาท้าชิงด้วยกติกานี้:",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
